@@ -156,7 +156,7 @@
     <button id="btnAll" title="열두 달 한눈에 (O)">🗓 <span class="wide">한눈에</span></button>
     <button id="btnWeek" title="요일별 한 주 보기 (W)"><span id="wkIco">▥</span> <span class="wide" id="wkLbl">주간</span></button>
     <button id="btnWidget" title="작은 달력 위젯 창 열기">▣ <span class="wide">위젯</span></button>
-    <button id="btnSpark" title="반짝임 켜기/끄기">✨</button>
+    <button id="btnSpark" class="on" title="반짝임 켜기/끄기">✨</button>
     <button id="btnExp" title="일정 내보내기 (JSON 파일)">⬇ <span class="wide">내보내기</span></button>
     <button id="btnImp" title="일정 가져오기 (JSON 파일)">⬆ <span class="wide">가져오기</span></button>
     <button id="btnG" title="구글 캘린더와 연결"><b class="gmark">G</b> <span class="wide" id="gLbl">구글 연결</span></button>
@@ -340,14 +340,32 @@ const phys = (o) => new THREE.MeshPhysicalMaterial(Object.assign({ clearcoat: 1,
 const glass = (hex, o = {}) => new THREE.MeshPhysicalMaterial(Object.assign({ color: hex, metalness: 0, roughness: 0.16, transmission: 1, thickness: 0.35, ior: 1.42,
   clearcoat: 1, clearcoatRoughness: 0.2, attenuationColor: new THREE.Color(hex), attenuationDistance: 1.4 }, o));
 // 글래스모피즘: 젖빛 유리판(뒤 배경이 흐리게 비침) 위에 하얀 유리 주사위, 글자는 번짐 없는 짙은 무광
-const cube = (hex) => new THREE.MeshPhysicalMaterial({ color: hex, metalness: 0, roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.22, sheen: 0.4, sheenColor: new THREE.Color('#ffffff'), sheenRoughness: 0.5 });
+// 블링: 주사위는 거울 같은 유광(진주빛 살짝) + 몇 초마다 달 판을 비스듬히 훑고 지나가는 빛줄기 (과학 갤러리 주기율표처럼)
+const BLING = { t: { value: 0 }, on: { value: 1 } };
+const cube = (hex, metal = 0) => {
+  const m = new THREE.MeshPhysicalMaterial({ color: hex, metalness: metal, roughness: metal ? 0.16 : 0.1, clearcoat: 1, clearcoatRoughness: 0.03,
+    envMapIntensity: 1.7, iridescence: metal ? 0 : 0.3, iridescenceIOR: 1.3, iridescenceThicknessRange: [180, 420] });
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uBT = BLING.t; sh.uniforms.uBOn = BLING.on;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBW;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvBW = (modelMatrix * vec4(transformed, 1.)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBW; uniform float uBT; uniform float uBOn;')
+      .replace('#include <dithering_fragment>', `#include <dithering_fragment>
+        float sweep = fract(uBT / 4.5) * 34. - 17.;                    // 4.5초마다 왼쪽 아래 → 오른쪽 위
+        float dd = dot(vBW.xy, vec2(.6, .8)) - sweep;
+        float band = exp(-dd * dd * 5.) + .5 * exp(-(dd + .6) * (dd + .6) * 26.);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.), clamp(band, 0., 1.) * .75 * uBOn) + vec3(.25, .22, .12) * band * band * uBOn;`);
+  };
+  m.customProgramCacheKey = () => 'bling';
+  return m;
+};
 const ink = (hex) => new THREE.MeshStandardMaterial({ color: hex, metalness: 0, roughness: 0.55 });
 const flat = (hex) => new THREE.MeshBasicMaterial({ color: hex, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 const MAT = {
-  tile: cube('#F7FAFC'),
-  tileRed: cube('#F7FAFC'),
-  tileBlue: cube('#F7FAFC'),
-  tileToday: cube('#F2CF63'),
+  tile: cube('#e6eef6'),
+  tileRed: cube('#e6eef6'),
+  tileBlue: cube('#e6eef6'),
+  tileToday: cube('#F2CF63', 0.55),
   digit: flat('#1E3557'),
   digitRed: flat('#C9483E'),
   digitBlue: flat('#2F6FB5'),
@@ -588,7 +606,8 @@ for (let i = 0; i < 80; i++) {
 }
 // 반짝이는 주사위 모서리에서만 핀다 (숫자 위를 덮어 흐려 보이지 않게)
 const GLINT_SPOTS = [[-.44, .44], [.44, .44], [-.44, -.44], [.44, -.44], [.46, 0], [-.46, 0]];
-let sparkleOn = false, glintAcc = 0;   // 반짝임은 처음엔 끈다 (볼거리는 하늘 하나로)
+let sparkleOn = !STILL, glintAcc = 0;   // ✨ 로 반짝이·빛줄기를 끄고 켠다 (움직임 줄이기 설정이면 꺼진 채 시작, 눌러서 켤 수 있음)
+if (!sparkleOn) $('#btnSpark').classList.remove('on');
 function spawnGlint() {
   const sp = glints.find((g) => !g.visible); if (!sp || mode === 'week') return;
   let pool;
@@ -598,7 +617,7 @@ function spawnGlint() {
   const tile = pool[(Math.random() * pool.length) | 0]; if (!tile) return;
   const [x, y] = GLINT_SPOTS[(Math.random() * GLINT_SPOTS.length) | 0];
   tile.userData.cell.localToWorld(sp.position.set(x, y, TD / 2 + 0.05 + Math.random() * 0.08));
-  sp.userData.life = 0; sp.userData.dur = .55 + Math.random() * .5; sp.userData.size = (mode === 'overview' ? .6 : .34) * (.6 + Math.random() * .7);
+  sp.userData.life = 0; sp.userData.dur = .55 + Math.random() * .5; sp.userData.size = (mode === 'overview' ? .8 : .5) * (.6 + Math.random() * .7);
   sp.material.rotation = Math.random(); sp.visible = true;
   const tint = [1.2, 1.18, 1.1];
   sp.material.color.setRGB(...tint);
@@ -1030,19 +1049,28 @@ function edgeBox(w, h, d, mat) {   // 상자 모서리 12개를 가는 막대로
 function disposeTree(o) {
   o.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material && !Object.values(WMAT).includes(m.material) && !Object.values(evMats).includes(m.material) && !Object.values(MAT).includes(m.material)) { m.material.map?.dispose(); m.material.dispose?.(); } });
 }
-function evFace(w, h, ev, small) {   // 일정 블록 앞면 글씨 (쪽빛, 또렷하게)
+function evFace(w, h, ev, small) {   // 일정 블록 앞면 글씨 (쪽빛, 또렷하게). 나뉘어 좁아진 블록은 글씨를 줄이고 제목을 줄 바꿈
   const PX = 240;
   return canvasPlane(Math.max(40, Math.round(w * PX)), Math.max(20, Math.round(h * PX)), w, (g, W, H) => {
     g.textAlign = 'left'; g.textBaseline = 'top';
-    const pad = Math.min(14, W * .08);
+    const pad = Math.min(14, W * .07), maxW = W - pad * 2;
     if (small) {
-      g.textBaseline = 'middle'; g.font = `800 ${Math.round(Math.min(62, H * 0.7))}px "Noto Sans KR"`; g.fillStyle = '#1E3557';
+      const fs = Math.round(Math.min(62, H * 0.7, Math.max(30, maxW / 3)));
+      g.textBaseline = 'middle'; g.font = `800 ${fs}px "Noto Sans KR"`; g.fillStyle = '#1E3557';
       const both = (ev.time ? ev.time + ' ' : '') + ev.title;   // 시각까지 다 안 들어가면 제목만 (시각은 왼쪽 눈금으로 보인다)
-      g.fillText(ellipsis(g, g.measureText(both).width <= W - pad * 2 ? both : ev.title, W - pad * 2), pad, H / 2 + 1); return;
+      g.fillText(ellipsis(g, g.measureText(both).width <= maxW ? both : ev.title, maxW), pad, H / 2 + 1); return;
     }
-    g.font = '900 62px "Noto Sans KR"'; g.fillStyle = '#1E3557';
-    g.fillText(ellipsis(g, ev.title, W - pad * 2), pad, pad);
-    if (H > 128) { g.font = '700 42px "Noto Sans KR"'; g.fillStyle = '#3c5677'; g.fillText(ellipsis(g, ev.span, W - pad * 2), pad, pad + 72); }
+    const fs = Math.round(Math.min(62, Math.max(40, maxW / 2.7))), lh = fs * 1.12, ts = Math.round(fs * 0.68);
+    g.font = `900 ${fs}px "Noto Sans KR"`; g.fillStyle = '#1E3557';
+    const room = H - pad * 2, showT = maxW > 220 && room >= lh + ts * 1.3;   // 좁게 나뉜 블록은 시각을 빼고 제목만 (시각은 눈금·마우스 올림으로)
+    const maxL = Math.max(1, Math.floor((room - (showT ? ts * 1.3 : 0)) / lh));
+    const lines = []; let cur = '';
+    for (const ch of [...ev.title]) { if (g.measureText(cur + ch).width > maxW && cur) { lines.push(cur); cur = ch.trimStart(); } else cur += ch; }
+    if (cur) lines.push(cur);
+    const shown = lines.slice(0, maxL);
+    if (lines.length > maxL) shown[maxL - 1] = ellipsis(g, lines.slice(maxL - 1).join(''), maxW);
+    shown.forEach((t, i) => g.fillText(t, pad, pad + i * lh));
+    if (showT) { g.font = `700 ${ts}px "Noto Sans KR"`; g.fillStyle = '#3c5677'; g.fillText(ellipsis(g, ev.span, maxW), pad, pad + shown.length * lh + ts * .15); }
   }, { dim: 1 });
 }
 function buildWeek(animate = true) {
@@ -1123,10 +1151,12 @@ function buildWeek(animate = true) {
     const T = day.timed.sort((p, q) => p.s - q.s || q.e - p.e), lanesEnd = [];
     let group = [], groupEnd = -1;
     const flush = () => { const n = Math.max(...group.map((g) => g.lane)) + 1; group.forEach((g) => (g.n = n)); group = []; };
+    const minMin = Math.ceil(0.47 / HY * 60);   // 블록 최소 높이(0.42)가 차지하는 분: 짧은 일정끼리 화면에서 겹치지 않게
     for (const x of T) {
+      const ve = Math.max(x.e, x.s + minMin);
       if (x.s >= groupEnd && group.length) { flush(); lanesEnd.length = 0; }
       let ln = lanesEnd.findIndex((e) => e <= x.s); if (ln < 0) { ln = lanesEnd.length; lanesEnd.push(0); }
-      lanesEnd[ln] = x.e; x.lane = ln; group.push(x); groupEnd = Math.max(groupEnd, x.e);
+      lanesEnd[ln] = ve; x.lane = ln; group.push(x); groupEnd = Math.max(groupEnd, ve);
     }
     if (group.length) flush();
     T.forEach((x, i) => {
@@ -1291,6 +1321,15 @@ renderer.domElement.addEventListener('dblclick', (e) => { if (mode === 'week') r
 renderer.domElement.addEventListener('pointermove', (e) => {
   if (e.pointerType === 'touch' || drag) return;
   const o = pick(e), cell = mode === 'week' ? null : o?.userData.cell || null;
+  const we = mode === 'week' && o?.userData.wkEv ? findEv(o.userData.wkEv.k, o.userData.wkEv.id) : null;
+  if (we) {
+    const tip = $('#tip'), [, mm, dd] = o.userData.wkEv.k.split('-').map(Number); tip.innerHTML = '';
+    const b = document.createElement('b'); b.textContent = we.title; tip.append(b);
+    const s1 = document.createElement('div'); s1.className = 'e'; s1.textContent = `${mm}월 ${dd}일 ${spanOf(we)}, ${catOf(we.cat).name}`; tip.append(s1);
+    if (we.note) { const s2 = document.createElement('div'); s2.textContent = we.note; tip.append(s2); }
+    tip.style.left = Math.min(e.clientX + 16, innerWidth - 270) + 'px'; tip.style.top = Math.min(e.clientY + 16, innerHeight - 120) + 'px'; tip.style.opacity = 1;
+    renderer.domElement.style.cursor = 'grab'; return;
+  }
   if (hovered && hovered !== cell) hovered.userData.liftGoal = 0;
   hovered = cell;
   const tip = $('#tip');
@@ -1438,14 +1477,15 @@ function frame() {
   lights.forEach((l, i) => {
     const a = t * (0.33 + i * 0.07) + l.ph;
     l.tg.position.set(Math.sin(a) * 3.8, BLOCK.cy + Math.sin(a * 1.37 + i) * 3.6, R);
-    l.L.intensity = l.base * dim * (sparkleOn ? 1 : 0.6);
+    l.L.intensity = l.base * dim * (sparkleOn ? 1.7 : 0.6);
     const len = l.L.position.distanceTo(l.tg.position) * 1.02, rad = Math.tan(l.L.angle) * len;
     l.cone.position.copy(l.L.position); l.cone.lookAt(l.tg.position); l.cone.scale.set(rad, rad, len);
     l.cone.material.uniforms.uA.value = dim;
   });
 
   // 반짝이
-  if (sparkleOn && introT > 1.2) { glintAcc += dt * (mode === 'overview' ? 4 : 2.5); while (glintAcc > 1) { spawnGlint(); glintAcc--; } }
+  BLING.t.value = t; BLING.on.value = sparkleOn ? 1 : 0;
+  if (sparkleOn && introT > 1.2) { glintAcc += dt * (mode === 'overview' ? 6 : 4); while (glintAcc > 1) { spawnGlint(); glintAcc--; } }
   for (const sp of glints) if (sp.visible) {
     sp.userData.life += dt / sp.userData.dur; const L = sp.userData.life;
     if (L >= 1) { sp.visible = false; continue; }
@@ -1488,7 +1528,7 @@ function frame() {
   $('#loading').style.opacity = 0; setTimeout(() => $('#loading').remove(), 900);
   setTimeout(() => ($('#hint').style.opacity = 0), 12000);
   renderer.setAnimationLoop(frame);
-  if (DEMO) window.__cal = () => ({ weekPick, camera, EV });   // 확인용 (보기용 일정 모드에서만)
+  if (DEMO) window.__cal = () => ({ weekPick, camera, EV, BLING, renderer, MAT });   // 확인용 (보기용 일정 모드에서만)
 })();
 </script>
 </body>
