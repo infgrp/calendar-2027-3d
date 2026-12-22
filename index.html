@@ -8,14 +8,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-  :root { --ink:#1d2747; --dim:#5d6a8a; --gold:#e0a100; --acc:#3a8dff; --glass:rgba(255,255,255,.42); --line:rgba(255,255,255,.75); }
+  :root { --ink:#f7ebdc; --dim:#c9ab92; --gold:#f3b562; --acc:#f3b562; --glass:rgba(52,24,16,.52); --line:rgba(255,206,150,.22); --hov:rgba(255,215,170,.12); }
   * { box-sizing: border-box; }
-  html, body { margin:0; height:100%; overflow:hidden; background:#dfeaff; color:var(--ink);
+  html, body { margin:0; height:100%; overflow:hidden; background:#2a120c; color:var(--ink);
     font-family:"Noto Sans KR", system-ui, sans-serif; -webkit-tap-highlight-color:transparent; }
   canvas { display:block; touch-action:none; }
   button { font:inherit; color:inherit; cursor:pointer; }
   .glass { background:var(--glass); border:1px solid var(--line); backdrop-filter:blur(14px) saturate(1.3);
-    -webkit-backdrop-filter:blur(14px) saturate(1.3); border-radius:16px; box-shadow:0 8px 32px rgba(60,90,160,.18), inset 0 1px 0 rgba(255,255,255,.8); }
+    -webkit-backdrop-filter:blur(14px) saturate(1.3); border-radius:16px; box-shadow:0 10px 36px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,225,190,.14); }
 
   #top { position:fixed; top:12px; left:12px; right:12px; display:flex; align-items:center; gap:12px; pointer-events:none; z-index:5; }
   #top > * { pointer-events:auto; }
@@ -24,24 +24,24 @@
   .brand small { color:var(--dim); font-weight:500; margin-left:8px; }
   #nav { display:flex; align-items:center; gap:4px; padding:4px; margin:0 auto; }
   #nav button { background:none; border:0; width:40px; height:40px; border-radius:12px; font-size:16px; }
-  #nav button:hover { background:rgba(255,255,255,.55); }
+  #nav button:hover { background:var(--hov); }
   #mName { min-width:132px; text-align:center; line-height:1.1; }
   #mKo { font-size:20px; font-weight:900; }
   #mEn { display:block; font-size:10px; letter-spacing:.32em; color:var(--dim); }
   .tools { display:flex; gap:6px; padding:4px; }
   .tools button { background:none; border:0; height:40px; padding:0 12px; border-radius:12px; white-space:nowrap; }
-  .tools button:hover, .tools button.on { background:rgba(255,255,255,.6); }
-  .tools button.add { background:linear-gradient(180deg,#6ec3ff,#3a8dff); color:#fff; font-weight:900; }
+  .tools button:hover, .tools button.on { background:var(--hov); }
+  .tools button.add { background:linear-gradient(180deg,#f8cf8e,#e39a4c); color:#2a140a; font-weight:900; }
   .tools button.add:hover { filter:brightness(1.08); }
 
   #chips { position:fixed; left:50%; bottom:14px; transform:translateX(-50%); display:flex; gap:4px; padding:5px; z-index:5; max-width:calc(100vw - 24px); overflow-x:auto; scrollbar-width:none; }
   #chips button { flex:0 0 auto; width:42px; height:34px; border:0; border-radius:10px; background:none; font-weight:700; color:var(--dim); }
-  #chips button.on { background:linear-gradient(180deg,#6ec3ff,#3a8dff); color:#fff; }
-  #chips button:hover:not(.on) { background:rgba(255,255,255,.55); color:var(--ink); }
+  #chips button.on { background:linear-gradient(180deg,#f8cf8e,#e39a4c); color:#2a140a; }
+  #chips button:hover:not(.on) { background:var(--hov); color:var(--ink); }
 
   #hint { position:fixed; left:50%; bottom:62px; transform:translateX(-50%); font-size:12.5px; color:var(--dim); padding:6px 12px; white-space:nowrap; z-index:4; transition:opacity .6s; }
   #tip { position:fixed; pointer-events:none; padding:8px 12px; font-size:13px; line-height:1.5; z-index:6; opacity:0; transition:opacity .15s; max-width:260px; }
-  #tip b { font-size:14px; } #tip .h { color:#d2334d; } #tip .e { color:var(--dim); }
+  #tip b { font-size:14px; } #tip .h { color:#ff9d8a; } #tip .e { color:var(--dim); }
 
   #panel { position:fixed; top:72px; right:12px; bottom:12px; width:350px; display:flex; flex-direction:column; z-index:5;
     transform:translateX(calc(100% + 24px)); transition:transform .45s cubic-bezier(.2,.8,.2,1); }
@@ -49,35 +49,35 @@
   #panel header { display:flex; align-items:flex-start; justify-content:space-between; padding:16px 16px 8px; }
   #pDate { margin:0; font-size:22px; font-weight:900; }
   #pSub { color:var(--dim); font-size:13px; margin-top:2px; }
-  #pClose { background:rgba(255,255,255,.55); border:0; width:34px; height:34px; border-radius:10px; }
+  #pClose { background:var(--hov); border:0; width:34px; height:34px; border-radius:10px; }
   #pHol { margin:0 16px; }
   #pHol:empty { display:none; }
   .badge { display:inline-block; padding:3px 10px; border-radius:99px; font-size:12.5px; font-weight:700; margin:0 6px 6px 0; }
-  .badge.red { background:rgba(255,90,110,.14); color:#d2334d; border:1px solid rgba(255,90,110,.4); }
-  .badge.sil { background:rgba(120,135,170,.12); color:#4f5d80; border:1px solid rgba(120,135,170,.35); }
+  .badge.red { background:rgba(255,120,100,.14); color:#ffa493; border:1px solid rgba(255,120,100,.4); }
+  .badge.sil { background:rgba(230,210,190,.1); color:#e3cfbb; border:1px solid rgba(230,210,190,.3); }
   #pList { list-style:none; margin:6px 0 0; padding:0 10px; overflow-y:auto; flex:1; min-height:60px; }
   #pList li { display:flex; gap:10px; align-items:flex-start; padding:10px 8px; border-radius:12px; }
-  #pList li:hover { background:rgba(255,255,255,.4); }
-  #pList li.editing { background:rgba(58,141,255,.14); }
+  #pList li:hover { background:var(--hov); }
+  #pList li.editing { background:rgba(243,181,98,.16); }
   #pList .dot { flex:0 0 12px; height:12px; border-radius:4px; margin-top:5px; transform:rotate(45deg); }
   #pList .txt { flex:1; min-width:0; }
   #pList .t1 { font-weight:700; word-break:break-all; }
   #pList .t2 { font-size:12.5px; color:var(--dim); white-space:pre-wrap; word-break:break-all; }
   #pList .act button { background:none; border:0; padding:4px 6px; border-radius:8px; color:var(--dim); }
-  #pList .act button:hover { background:rgba(255,255,255,.6); color:var(--ink); }
+  #pList .act button:hover { background:var(--hov); color:var(--ink); }
   #pList .empty { color:var(--dim); font-size:13.5px; justify-content:center; }
-  #pForm { border-top:1px solid rgba(120,140,190,.25); padding:12px 14px 14px; display:grid; gap:8px; }
+  #pForm { border-top:1px solid var(--line); padding:12px 14px 14px; display:grid; gap:8px; }
   #pForm .row { display:flex; gap:8px; }
-  #pForm input, #pForm select, #pForm textarea { width:100%; background:rgba(255,255,255,.6); border:1px solid rgba(120,140,190,.3); color:var(--ink);
-    border-radius:10px; padding:9px 11px; font:inherit; font-size:14px; outline:none; resize:none; color-scheme:light; }
-  #pForm input:focus, #pForm select:focus, #pForm textarea:focus { border-color:rgba(58,141,255,.7); }
+  #pForm input, #pForm select, #pForm textarea { width:100%; background:rgba(0,0,0,.25); border:1px solid var(--line); color:var(--ink);
+    border-radius:10px; padding:9px 11px; font:inherit; font-size:14px; outline:none; resize:none; color-scheme:dark; }
+  #pForm input:focus, #pForm select:focus, #pForm textarea:focus { border-color:rgba(243,181,98,.7); }
   #pForm .row > input[type=time] { flex:0 0 128px; }
-  #fSubmit { flex:1; border:0; border-radius:10px; padding:10px; font-weight:900; color:#fff; background:linear-gradient(180deg,#6ec3ff,#3a8dff); }
-  #fCancel { border:1px solid rgba(120,140,190,.35); background:none; border-radius:10px; padding:10px 14px; }
+  #fSubmit { flex:1; border:0; border-radius:10px; padding:10px; font-weight:900; color:#2a140a; background:linear-gradient(180deg,#f8cf8e,#e39a4c); }
+  #fCancel { border:1px solid var(--line); background:none; border-radius:10px; padding:10px 14px; }
   .cats { display:flex; flex-wrap:wrap; gap:6px; }
-  .cats label { display:flex; align-items:center; gap:5px; font-size:12.5px; padding:4px 9px; border-radius:99px; border:1px solid rgba(120,140,190,.3); cursor:pointer; color:var(--dim); }
+  .cats label { display:flex; align-items:center; gap:5px; font-size:12.5px; padding:4px 9px; border-radius:99px; border:1px solid var(--line); cursor:pointer; color:var(--dim); }
   .cats input { display:none; }
-  .cats label:has(input:checked) { color:var(--ink); border-color:currentColor; background:rgba(255,255,255,.6); }
+  .cats label:has(input:checked) { color:var(--ink); border-color:currentColor; background:var(--hov); }
   .cats i { width:9px; height:9px; border-radius:3px; transform:rotate(45deg); }
 
   .gmark { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:6px; font-size:13px; font-weight:900; color:#0b1430;
@@ -88,14 +88,14 @@
   #gMenu { position:fixed; top:66px; right:14px; z-index:9; display:grid; padding:6px; gap:2px; min-width:220px; }
   #gMenu[hidden] { display:none; }
   #gMenu button { background:none; border:0; text-align:left; padding:9px 12px; border-radius:10px; font-size:14px; }
-  #gMenu button:hover { background:rgba(255,255,255,.6); }
+  #gMenu button:hover { background:var(--hov); }
   .gchk { display:flex; align-items:center; gap:7px; font-size:13px; color:var(--dim); cursor:pointer; }
-  .gchk input { width:auto !important; accent-color:#4285f4; }
+  .gchk input { width:auto !important; accent-color:#f3b562; }
   .gchk[hidden] { display:none; }
-  .gtag { display:inline-block; margin-left:6px; padding:0 6px; border-radius:6px; font-size:11px; font-weight:700; color:#1a56c7; background:rgba(66,133,244,.16); vertical-align:2px; }
+  .gtag { display:inline-block; margin-left:6px; padding:0 6px; border-radius:6px; font-size:11px; font-weight:700; color:#bcd4ff; background:rgba(66,133,244,.24); vertical-align:2px; }
   #fSubmit:disabled { filter:grayscale(.6); opacity:.7; }
 
-  #loading { position:fixed; inset:0; display:grid; place-items:center; background:linear-gradient(180deg,#a9d4ff,#e8f1ff); z-index:20; font-size:15px; color:var(--dim); transition:opacity .8s; }
+  #loading { position:fixed; inset:0; display:grid; place-items:center; background:radial-gradient(circle at 50% 40%,#5a2616,#1c0b07); z-index:20; font-size:15px; color:var(--dim); transition:opacity .8s; }
   #loading b { display:block; font-size:42px; color:var(--acc); font-weight:900; letter-spacing:.06em; text-align:center; }
   #toast { position:fixed; left:50%; top:76px; transform:translateX(-50%); padding:9px 16px; font-size:13.5px; z-index:8; opacity:0; transition:opacity .3s; pointer-events:none; }
 
@@ -134,6 +134,7 @@
   <div class="tools glass">
     <button id="btnAdd" class="add" title="일정 추가 (N)">＋ 일정</button>
     <button id="btnAll" title="열두 달 한눈에 (O)">🗓 <span class="wide">한눈에</span></button>
+    <button id="btnWeek" title="요일별 한 주 보기 (W)">▥ <span class="wide">주간</span></button>
     <button id="btnSpark" class="on" title="반짝임 켜기/끄기">✨</button>
     <button id="btnExp" title="일정 내보내기 (JSON 파일)">⬇ <span class="wide">내보내기</span></button>
     <button id="btnImp" title="일정 가져오기 (JSON 파일)">⬆ <span class="wide">가져오기</span></button>
@@ -148,7 +149,7 @@
 </div>
 
 <div id="chips" class="glass"></div>
-<div id="hint" class="glass">＋ 일정 단추나 날짜를 눌러 일정을 넣어요 · 드래그 회전 · 휠 확대 · ← → 달 넘기기 · O 한눈에</div>
+<div id="hint" class="glass">＋ 일정 단추나 날짜를 눌러 일정을 넣어요 · 드래그 회전 · 휠 확대 · ← → 달 넘기기 · O 한눈에 · W 주간</div>
 <div id="tip" class="glass"></div>
 <div id="toast" class="glass"></div>
 
@@ -176,9 +177,6 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { FontLoader } from 'three/addons/loaders/FontLoader.js';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 // ───────────────────────── 자료 ─────────────────────────
 const YEAR = 2027;
@@ -203,12 +201,12 @@ const MEMORIAL = { '2027-05-08': '어버이날', '2027-05-15': '스승의 날', 
 const shortHol = (s) => s.startsWith('대체') ? '대체공휴일' : s.replace('설날 연휴', '설 연휴');
 
 const CATS = [
-  { id: 'work', name: '업무', color: '#2f8cff' },
-  { id: 'class', name: '수업', color: '#17a86a' },
-  { id: 'me', name: '개인', color: '#f0458f' },
-  { id: 'trip', name: '여행', color: '#e59a00' },
-  { id: 'imp', name: '중요', color: '#ef3b4b' },
-  { id: 'etc', name: '기타', color: '#8455f0' },
+  { id: 'work', name: '업무', color: '#bfa6f7' },
+  { id: 'class', name: '수업', color: '#8fe3bd' },
+  { id: 'me', name: '개인', color: '#f9b98e' },
+  { id: 'trip', name: '여행', color: '#f6dc8c' },
+  { id: 'imp', name: '중요', color: '#f8968a' },
+  { id: 'etc', name: '기타', color: '#a8c8f2' },
 ];
 const catOf = (id) => CATS.find((c) => c.id === id) || CATS[5];
 
@@ -244,7 +242,9 @@ if (TODAY.y < YEAR) {
 
 // ───────────────────────── 장면 ─────────────────────────
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(+Q.get("pr") || Math.min(2, Math.max(devicePixelRatio, 1.5)));
+// 글자를 또렷하게: 화면보다 2배 촘촘히 그린다(초과 표본). 느린 기기는 아래 frame() 에서 조금씩 낮춘다
+const PR_MAX = +Q.get("pr") || Math.min(2.5, Math.max(devicePixelRatio, 2));
+renderer.setPixelRatio(PR_MAX);
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.toneMappingExposure = 1.0;
@@ -253,7 +253,7 @@ document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.9;
+scene.environmentIntensity = 0.75;
 
 const FOV = 40;
 const camera = new THREE.PerspectiveCamera(FOV, innerWidth / innerHeight, 0.1, 1200);
@@ -261,13 +261,9 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.dampingFactor = 0.08;
 controls.minDistance = 2.5; controls.maxDistance = 140; controls.maxPolarAngle = Math.PI * 0.62;
 
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth * renderer.getPixelRatio(), innerHeight * renderer.getPixelRatio(), { type: THREE.HalfFloatType, samples: 4 }));
-composer.addPass(new RenderPass(scene, camera));
-composer.addPass(new OutputPass());
-composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0xb8c8ec, 1.1));
-const key = new THREE.DirectionalLight(0xffffff, 1.5);
+scene.add(new THREE.HemisphereLight(0xfff0e0, 0x5a2a18, 1.0));
+const key = new THREE.DirectionalLight(0xfff0dc, 1.5);
 key.position.set(-10, 16, 40); scene.add(key);
 
 // 하늘: 남보라 그러데이션 + 반짝이는 별
@@ -277,12 +273,12 @@ key.position.set(-10, 16, 40); scene.add(key);
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
     fragmentShader: `varying vec3 vP;
       void main(){ float y = vP.y;
-        vec3 top = vec3(.30,.58,.98), mid = vec3(.80,.88,1.), low = vec3(.60,.70,.90);
-        vec3 c = y > 0. ? mix(mid, top, smoothstep(0., .6, y)) : mix(mid, low, smoothstep(0., .2, -y));
-        // 글래스모피즘 뒤 배경의 커다란 빛 방울 (라벤더 · 분홍 · 민트)
-        c = mix(c, vec3(.58,.46,1.), smoothstep(.62, 0., distance(vP, normalize(vec3(-.62,.30,-.72)))) * .55);
-        c = mix(c, vec3(1.,.55,.72), smoothstep(.55, 0., distance(vP, normalize(vec3(.66,.12,-.74)))) * .5);
-        c = mix(c, vec3(.50,.90,.80), smoothstep(.5, 0., distance(vP, normalize(vec3(.12,.62,-.78)))) * .45);
+        vec3 top = vec3(.030,.010,.008), mid = vec3(.20,.065,.035), low = vec3(.045,.015,.010);
+        vec3 c = y > 0. ? mix(mid, top, smoothstep(0., .55, y)) : mix(mid, low, smoothstep(0., .22, -y));
+        // 달력 뒤에서 번지는 구릿빛 노을과 옅은 빛 얼룩
+        c += vec3(.42,.14,.06) * smoothstep(.75, 0., distance(vP, normalize(vec3(0.,.12,-1.)))) * .55;
+        c += vec3(.30,.10,.08) * smoothstep(.5, 0., distance(vP, normalize(vec3(-.7,.35,-.62)))) * .35;
+        c += vec3(.36,.18,.06) * smoothstep(.45, 0., distance(vP, normalize(vec3(.72,.05,-.68)))) * .3;
         gl_FragColor = vec4(c, 1.); }`,
   }));
   scene.add(sky);
@@ -294,11 +290,11 @@ const starMat = new THREE.ShaderMaterial({
     void main(){ vA = .35 + .65 * pow(.5 + .5 * sin(uT * (1.2 + aP * .4) + aP * 40.), 3.);
       gl_PointSize = aS * uPR * (.6 + vA * .7); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
   fragmentShader: `varying float vA; void main(){ vec2 p = gl_PointCoord - .5; float d = length(p);
-      float core = smoothstep(.5, 0., d); float cross = max(smoothstep(.06,0.,abs(p.x)), smoothstep(.06,0.,abs(p.y))) * smoothstep(.5,0.,d);
-      gl_FragColor = vec4(vec3(1., .95, .88) * (core * core + cross * .6) * vA, 1.); }`,
+      float core = smoothstep(.5, 0., d);
+      gl_FragColor = vec4(vec3(1., .78, .58) * core * core * vA * .55, 1.); }`,
 });
 {
-  const N = 2200, pos = new Float32Array(N * 3), s = new Float32Array(N), p = new Float32Array(N);
+  const N = 700, pos = new Float32Array(N * 3), s = new Float32Array(N), p = new Float32Array(N);
   for (let i = 0; i < N; i++) {
     const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, y = Math.pow(Math.random(), .7) * .95 + .02;
     const r = Math.sqrt(1 - y * y); pos.set([Math.cos(th) * r * 500, y * 500 - 40 * (u * 0), Math.sin(th) * r * 500], i * 3);
@@ -308,7 +304,7 @@ const starMat = new THREE.ShaderMaterial({
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('aS', new THREE.BufferAttribute(s, 1));
   g.setAttribute('aP', new THREE.BufferAttribute(p, 1));
-  // 밝은 하늘에서는 별을 그리지 않는다
+  scene.add(new THREE.Points(g, starMat));   // 떠다니는 빛 알갱이
 }
 // 은은히 빛나는 모눈 바닥
 const floorMat = new THREE.ShaderMaterial({
@@ -318,7 +314,7 @@ const floorMat = new THREE.ShaderMaterial({
     void main(){ vec2 g = abs(fract(vW / 3.) - .5); float l = smoothstep(.035, .0, min(g.x, g.y));
       float r = length(vW); float fade = smoothstep(150., 20., r);
       float ring = smoothstep(1.2, 0., abs(r - 27. - sin(uT * .6) * .4)) * .5;
-      gl_FragColor = vec4(vec3(1.), (l * .45 + ring * .5) * fade); }`,
+      gl_FragColor = vec4(vec3(1., .72, .42), (l * .16 + ring * .22) * fade); }`,
 });
 { const f = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), floorMat); f.rotation.x = -Math.PI / 2; f.position.y = -6.5; scene.add(f); }
 
@@ -329,19 +325,21 @@ const glass = (hex, o = {}) => new THREE.MeshPhysicalMaterial(Object.assign({ co
 // 글래스모피즘: 젖빛 유리판(뒤 배경이 흐리게 비침) 위에 하얀 유리 주사위, 글자는 번짐 없는 짙은 무광
 const cube = (hex) => new THREE.MeshPhysicalMaterial({ color: hex, metalness: 0, roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.22, sheen: 0.4, sheenColor: new THREE.Color('#ffffff'), sheenRoughness: 0.5 });
 const ink = (hex) => new THREE.MeshStandardMaterial({ color: hex, metalness: 0, roughness: 0.55 });
+const flat = (hex) => new THREE.MeshBasicMaterial({ color: hex, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 const MAT = {
-  tile: cube('#f3f6ff'),
-  tileRed: cube('#ffeef2'),
-  tileBlue: cube('#eaf2ff'),
-  tileToday: cube('#fff1c4'),
-  // 글자 앞면은 짙게, 옆면은 연하게 → 옆면이 앞 글자를 번지게 보이게 하지 않는다
-  digit: [ink('#1f2b52'), ink('#c9d3ee')],
-  digitRed: [ink('#dc3653'), ink('#ffd0d9')],
-  digitBlue: [ink('#2466d8'), ink('#cfe0ff')],
-  gold: [ink('#a86f00'), ink('#ffe3a0')],
-  plate: new THREE.MeshPhysicalMaterial({ color: '#ffffff', metalness: 0, roughness: 0.5, transmission: 1, thickness: 0.4, ior: 1.25, specularIntensity: 0.25,
-    attenuationColor: new THREE.Color('#e4eeff'), attenuationDistance: 2.5 }),
-  title: [ink('#22306a'), ink('#b9c6ea')],
+  tile: cube('#f6e8d8'),
+  tileRed: cube('#f8d8cf'),
+  tileBlue: cube('#e2e3ef'),
+  tileToday: cube('#fbdc98'),
+  digit: flat('#3a2116'),
+  digitRed: flat('#c0352c'),
+  digitBlue: flat('#3a58a0'),
+  gold: flat('#7a4a00'),
+  // 어두운 판 위 요일 글자 (밝게)
+  dow: flat('#f4e3cc'), dowRed: flat('#ff9c86'), dowBlue: flat('#a9c2f4'),
+  // 판은 반투명 유리 (투과 굴절은 쓰지 않는다: 앞의 글자까지 흐리게 비쳐 글자 둘레가 번져 보였다)
+  plate: new THREE.MeshPhysicalMaterial({ color: '#ffd2a8', metalness: 0, roughness: 0.55, transparent: true, opacity: 0.13, specularIntensity: 0.3, depthWrite: false, side: THREE.DoubleSide }),
+  title: [ink('#f6d9a6'), ink('#a8743c')],   // 제목만 입체: 옆면을 앞면보다 짙게 해 번져 보이지 않게
 };
 const GEM_GEO = {
   work: new THREE.OctahedronGeometry(1),
@@ -360,9 +358,10 @@ const BLOCK = { w: 9.0, h: 10.4, cy: 1.35 };
 
 // 캔버스 글자판
 function canvasPlane(wPx, hPx, worldW, draw, opts = {}) {
-  const cv = document.createElement('canvas'); cv.width = wPx; cv.height = hPx;
-  const g = cv.getContext('2d'); draw(g, wPx, hPx);
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const SC = 2;   // 글씨 그림은 2배로 그려 확대해도 흐리지 않게
+  const cv = document.createElement('canvas'); cv.width = wPx * SC; cv.height = hPx * SC;
+  const g = cv.getContext('2d'); g.scale(SC, SC); draw(g, wPx, hPx);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, color: new THREE.Color(opts.dim ?? 0.86, opts.dim ?? 0.86, opts.dim ?? 0.86) });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(worldW, worldW * hPx / wPx), m);
   mesh.renderOrder = 2; return mesh;
@@ -400,6 +399,12 @@ function onSurf(obj, x, y, dz = 0) {
   obj.quaternion.setFromUnitVectors(Z_AXIS, n);
   return obj;
 }
+function krFlat(str, size) {   // 두께 없는 글자 (곡선을 잘게 나눈 벡터 도형)
+  const g = new THREE.ShapeGeometry(FONT_KR.generateShapes(str, size), 18);
+  g.computeBoundingBox(); const bb = g.boundingBox;
+  g.translate(-(bb.min.x + bb.max.x) / 2, -(bb.min.y + bb.max.y) / 2, 0);
+  return g;
+}
 function krGeo(str, size, depth, align = 'center') {
   const g = new TextGeometry(str, { font: FONT_KR, size, depth, curveSegments: 12, bevelEnabled: false });
   g.computeBoundingBox(); const bb = g.boundingBox;
@@ -419,7 +424,7 @@ function buildMonth(mi) {
   mg.add(new THREE.Mesh(pg, MAT.plate));
   // 가는 테두리 (곡면을 따라)
   const hue = ((mi / 12) * 0.85 + 0.58) % 1, neon = new THREE.Color().setHSL(hue, 0.6, 0.7);
-  const nm = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, toneMapped: false });
+  const nm = new THREE.MeshBasicMaterial({ color: '#f2c27b', transparent: true, opacity: 0.9, toneMapped: false });
   const hw = BLOCK.w / 2, y1 = BLOCK.cy - BLOCK.h / 2, y2 = BLOCK.cy + BLOCK.h / 2, pts = [];
   const edge = (xa, ya, xb, yb, n) => { for (let i = 0; i < n; i++) { const x = xa + (xb - xa) * i / n, y = ya + (yb - ya) * i / n; pts.push(new THREE.Vector3(x, y, surfZ(x, y) - 0.46)); } };
   edge(-hw, y1, hw, y1, 40); edge(hw, y1, hw, y2, 46); edge(hw, y2, -hw, y2, 40); edge(-hw, y2, -hw, y1, 46);
@@ -429,14 +434,14 @@ function buildMonth(mi) {
   // 제목: 입체 한글 "N월" + 영문·연도 작은 글씨
   mg.add(onSurf(new THREE.Mesh(krGeo(`${mi + 1}월`, 0.92, 0.14), MAT.title), 0, 5.2, -0.1));
   const sub = canvasPlane(1024, 96, 4.2, (g, w, h) => {  // (밝은 판 위 짙은 글씨)
-    g.font = '700 46px "Noto Sans KR"'; g.fillStyle = '#4a5a8a'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '700 46px "Noto Sans KR"'; g.fillStyle = '#e8cba6'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.letterSpacing = '14px'; g.fillText(`${MONTH_EN[mi]} · ${YEAR}`, w / 2, h / 2);
   });
   mg.add(onSurf(sub, 0, 4.5, -0.1));
 
   // 요일: 입체 한글
   for (let c = 0; c < 7; c++) {
-    const m = new THREE.Mesh(krGeo(DOW[c], 0.44, 0.06), c === 0 ? MAT.digitRed : c === 6 ? MAT.digitBlue : MAT.digit);
+    const m = new THREE.Mesh(krFlat(DOW[c], 0.44), c === 0 ? MAT.dowRed : c === 6 ? MAT.dowBlue : MAT.dow);
     mg.add(onSurf(m, (c - 3) * S, 3.84, -0.1));
   }
 
@@ -456,7 +461,7 @@ function buildMonth(mi) {
     if (hol || mem) {
       const lab = canvasPlane(256, 64, 0.9, (g, w, h) => {
         fitText(g, hol ? shortHol(hol) : mem, w - 16, 40, 700);
-        g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = hol ? '#d2334d' : '#56648a'; g.fillText(hol ? shortHol(hol) : mem, w / 2, h / 2 + 2);
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = hol ? '#b3302a' : '#6b4a36'; g.fillText(hol ? shortHol(hol) : mem, w / 2, h / 2 + 2);
       });
       lab.position.set(0, -0.33, TD / 2 + 0.006); cell.add(lab);
     }
@@ -483,6 +488,7 @@ function buildMonth(mi) {
 }
 
 function refreshGems(k) {
+  weekDirty = true;
   const cell = cells[k]; if (!cell) return;
   const gg = cell.userData.gems;
   for (const m of [...gg.children]) { gg.remove(m); const i = gemsAll.indexOf(m); if (i >= 0) gemsAll.splice(i, 1); }
@@ -496,7 +502,7 @@ function refreshGems(k) {
     gg.add(m); gemsAll.push(m);
   }
   if (list.length > 4) {
-    const more = canvasPlane(96, 48, 0.24, (g, w, h) => { g.font = '900 34px "Noto Sans KR"'; g.fillStyle = '#2c6fe0'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('+' + (list.length - 4), w / 2, h / 2 + 2); });
+    const more = canvasPlane(96, 48, 0.24, (g, w, h) => { g.font = '900 34px "Noto Sans KR"'; g.fillStyle = '#7a3a14'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('+' + (list.length - 4), w / 2, h / 2 + 2); });
     more.position.set(0.33, 0.2, TD / 2 + 0.01); gg.add(more);
   }
 }
@@ -509,25 +515,25 @@ let cardMeshes = [];
 
 function drawCard(g, w, h, { color, top, title, side, ghost }) {
   g.clearRect(0, 0, w, h);
-  rr(g, 6, 6, w - 12, h - 12, 26); g.fillStyle = ghost ? 'rgba(255,255,255,.6)' : 'rgba(255,255,255,.96)'; g.fill();
+  rr(g, 6, 6, w - 12, h - 12, 26); g.fillStyle = ghost ? 'rgba(250,236,220,.55)' : 'rgba(252,241,228,.97)'; g.fill();
   g.lineWidth = 4; g.strokeStyle = color; g.globalAlpha = ghost ? .5 : .9; g.stroke(); g.globalAlpha = 1;
   rr(g, 22, 26, 14, h - 52, 7); g.fillStyle = color; g.fill();
   g.textBaseline = 'alphabetic'; g.textAlign = 'left';
-  g.font = '700 40px "Noto Sans KR"'; g.fillStyle = color; g.fillText(top, 60, 76);
-  if (side) { g.font = '500 34px "Noto Sans KR"'; g.fillStyle = '#5d6a8a'; g.textAlign = 'right'; g.fillText(side, w - 40, 74); g.textAlign = 'left'; }
-  g.font = '900 64px "Noto Sans KR"'; g.fillStyle = ghost ? '#7d89a8' : '#1d2747';
+  g.font = '700 40px "Noto Sans KR"'; g.fillStyle = '#8a5236'; g.fillText(top, 60, 76);
+  if (side) { g.font = '500 34px "Noto Sans KR"'; g.fillStyle = '#8f7462'; g.textAlign = 'right'; g.fillText(side, w - 40, 74); g.textAlign = 'left'; }
+  g.font = '900 64px "Noto Sans KR"'; g.fillStyle = ghost ? '#8f7462' : '#3a2116';
   g.fillText(ellipsis(g, title, w - 110), 60, 168);
 }
 function buildCards(k) {
   clearCards();
   const cell = cells[k], mg = months[cell.userData.mi], home = cell.userData.home;
   const items = [];
-  if (cell.userData.hol) items.push({ color: '#e0405c', top: '공휴일', title: cell.userData.hol, side: '' });
-  if (cell.userData.mem) items.push({ color: '#7d89a8', top: '기념일', title: cell.userData.mem, side: '' });
+  if (cell.userData.hol) items.push({ color: '#f8968a', top: '공휴일', title: cell.userData.hol, side: '' });
+  if (cell.userData.mem) items.push({ color: '#c9b4a0', top: '기념일', title: cell.userData.mem, side: '' });
   const list = eventsOf(k);
   for (const ev of list.slice(0, 7)) { const c = catOf(ev.cat); items.push({ color: c.color, top: ev.time || '하루 종일', title: ev.title, side: c.name + (ev.g ? ' · 구글' : '') + (ev.note ? ' · 메모' : ''), id: ev.id }); }
-  if (list.length > 7) items.push({ color: '#2c6fe0', top: '', title: `그 밖에 ${list.length - 7}개 더`, side: '' });
-  if (!list.length) items.push({ color: '#8a96b5', top: '일정 없음', title: innerWidth < 760 ? '아래 창에서 추가해 보세요' : '오른쪽 창에서 추가해 보세요', side: '', ghost: true });
+  if (list.length > 7) items.push({ color: '#f2c27b', top: '', title: `그 밖에 ${list.length - 7}개 더`, side: '' });
+  if (!list.length) items.push({ color: '#c9ab92', top: '일정 없음', title: innerWidth < 760 ? '아래 창에서 추가해 보세요' : '오른쪽 창에서 추가해 보세요', side: '', ghost: true });
   const n = items.length, gap = 0.78;
   items.forEach((it, i) => {
     const grp = new THREE.Group();
@@ -563,10 +569,11 @@ for (let i = 0; i < 80; i++) {
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex, color: new THREE.Color(2.4, 2.2, 1.9), blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, transparent: true }));
   sp.visible = false; sp.userData.life = 1; scene.add(sp); glints.push(sp);
 }
-const GLINT_SPOTS = [[0, .26], [-.2, -.08], [.2, .14], [-.14, .2], [.16, -.06]];
+// 반짝이는 주사위 모서리에서만 핀다 (숫자 위를 덮어 흐려 보이지 않게)
+const GLINT_SPOTS = [[-.44, .44], [.44, .44], [-.44, -.44], [.44, -.44], [.46, 0], [-.46, 0]];
 let sparkleOn = true, glintAcc = 0;
 function spawnGlint() {
-  const sp = glints.find((g) => !g.visible); if (!sp) return;
+  const sp = glints.find((g) => !g.visible); if (!sp || mode === 'week') return;
   let pool;
   if (mode === 'overview') pool = tiles;
   else if (mode === 'day' && sel && Math.random() < .5) pool = [sel.children[0]];
@@ -574,7 +581,7 @@ function spawnGlint() {
   const tile = pool[(Math.random() * pool.length) | 0]; if (!tile) return;
   const [x, y] = GLINT_SPOTS[(Math.random() * GLINT_SPOTS.length) | 0];
   tile.userData.cell.localToWorld(sp.position.set(x, y, TD / 2 + 0.05 + Math.random() * 0.08));
-  sp.userData.life = 0; sp.userData.dur = .55 + Math.random() * .5; sp.userData.size = (mode === 'overview' ? .9 : .45) * (.6 + Math.random() * .7);
+  sp.userData.life = 0; sp.userData.dur = .55 + Math.random() * .5; sp.userData.size = (mode === 'overview' ? .6 : .34) * (.6 + Math.random() * .7);
   sp.material.rotation = Math.random(); sp.visible = true;
   const tint = [[2.4, 2.2, 1.9], [2.6, 1.9, 1.2], [1.8, 2.2, 2.8], [2.6, 1.7, 2.2]][(Math.random() * 4) | 0];
   sp.material.color.setRGB(...tint);
@@ -630,6 +637,11 @@ function goalFor() {
     const d = Math.max(7.2, fitDist(5.6, 6.6));
     return { target, pos: target.clone().addScaledVector(n, d).addScaledVector(up, 0.9).addScaledVector(right, -0.6) };
   }
+  if (mode === 'week') {
+    const yb = WK.yTop - WK.span - 0.4, yt = 7.4;
+    const target = new THREE.Vector3(0, WK.Y + (yt + yb) / 2, WK.Z), d = fitDist(7 * WK.step + 2.6, yt - yb + 0.6);
+    return { target, pos: target.clone().add(new THREE.Vector3(0, 1.2, d)) };
+  }
   const d = fitDist(BLOCK.w + 0.6, BLOCK.h + 0.8);
   return { target: new THREE.Vector3(0, BLOCK.cy, R), pos: new THREE.Vector3(0, BLOCK.cy + 1.4, R + d) };
 }
@@ -638,6 +650,7 @@ controls.addEventListener('start', () => { fly.on = false; });
 
 function goMonth(i) {
   const prev = cur;
+  if (mode === 'week') leaveWeek();
   cur = ((i % 12) + 12) % 12;
   if (cur !== prev || mode === 'overview') dropMonth(cur, mode === 'overview' ? 0.5 : 0.25);
   let dlt = cur * STEP - ringGoal; dlt = Math.atan2(Math.sin(dlt), Math.cos(dlt)); ringGoal += dlt;
@@ -645,12 +658,14 @@ function goMonth(i) {
   mode = 'month'; flyTo(1.3); updateUI();
 }
 function setOverview(on) {
-  if (on) { if (mode === 'day') closeDay(false); mode = 'overview'; }
+  if (on) { if (mode === 'day') closeDay(false); if (mode === 'week') leaveWeek(); mode = 'overview'; }
   else mode = 'month';
   flyTo(1.8); updateUI();
 }
 function updateUI() {
-  $('#mKo').textContent = `${cur + 1}월`; $('#mEn').textContent = MONTH_EN[cur];
+  if (mode === 'week' && wkStart) { const L = weekLabel(); $('#mKo').textContent = L.ko; $('#mEn').textContent = L.en; }
+  else { $('#mKo').textContent = `${cur + 1}월`; $('#mEn').textContent = MONTH_EN[cur]; }
+  $('#btnWeek').classList.toggle('on', mode === 'week');
   [...$('#chips').children].forEach((b, i) => b.classList.toggle('on', i === cur));
   $('#btnAll').classList.toggle('on', mode === 'overview');
   months.forEach((mg, i) => { mg.userData.neon.opacity = i === cur || mode === 'overview' ? 0.95 : 0.55; });
@@ -660,10 +675,15 @@ function updateUI() {
 let editId = null;
 function openDay(k) {
   const cell = cells[k]; if (!cell) return;
+  if (mode === 'week') {   // 주간 보기에서는 장면은 그대로 두고 오른쪽 창만 연다
+    if (!weekKeys().includes(k)) { wkStart = sundayOf(k); buildWeek(); updateUI(); }
+    sel = cell; if (!editId) $('#fDate').value = k; renderPanel(); setPanel(true); return;
+  }
   if (cell.userData.mi !== cur) goMonth(cell.userData.mi);
   sel = cell; mode = 'day'; if (!editId) $('#fDate').value = k; buildCards(k); renderPanel(); setPanel(true); flyTo(1.2); updateUI();
 }
 function closeDay(fly_ = true) {
+  if (mode === 'week') { sel = null; clearCards(); setPanel(false); cancelEdit(); return; }
   sel = null; clearCards(); setPanel(false); cancelEdit();
   if (fly_) { mode = 'month'; flyTo(1.1); updateUI(); }
 }
@@ -715,7 +735,7 @@ async function delEvent(id) {
   EV[k] = (EV[k] || []).filter((e) => e.id !== id); if (!EV[k].length) delete EV[k];
   save(); if (editId === id) cancelEdit(); afterChange(k); toast('일정을 지웠어요');
 }
-function afterChange(k) { refreshGems(k); if (sel && sel.userData.key === k) { buildCards(k); renderPanel(); } }
+function afterChange(k) { refreshGems(k); if (sel && sel.userData.key === k) { if (mode !== 'week') buildCards(k); renderPanel(); } }
 $('#pForm').addEventListener('submit', async (e) => {
   e.preventDefault(); if (!sel) return;
   const title = $('#fTitle').value.trim(); if (!title) return;
@@ -757,7 +777,7 @@ $('#pForm').addEventListener('submit', async (e) => {
   cancelEdit(); afterChange(k); burst(cells[k]);
 });
 function quickAdd() {
-  const k = sel ? sel.userData.key : TODAY.y === YEAR ? TODAY.key : keyOf(cur, 1);
+  const k = sel ? sel.userData.key : mode === 'week' ? (weekKeys().find((x) => x === TODAY.key) || weekKeys().find((x) => cells[x])) : TODAY.y === YEAR ? TODAY.key : keyOf(cur, 1);
   if (!sel || sel.userData.key !== k) openDay(k);
   cancelEdit(); renderPanel(); setTimeout(() => $('#fTitle').focus(), 350);
 }
@@ -942,18 +962,228 @@ addEventListener('focus', gRefresh);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) gRefresh(); });
 updG();
 
+
+// ───────────────────────── 주간 보기: 요일별 기둥에 시간대별 일정 ─────────────────────────
+const WK = { cw: 2.08, step: 2.34, cd: 1.1, yTop: 3.7, span: 7.5, allY: 4.3, Y: BLOCK.cy - 0.5, Z: R + 0.6 };
+const weekGroup = new THREE.Group(); weekGroup.position.set(0, WK.Y, WK.Z); weekGroup.visible = false; scene.add(weekGroup);
+let wkStart = null, wkT = 0, weekDirty = false, weekPick = [], wkLine = null, wkH = { H0: 8, HY: 0.5 }, drag = null;
+const WMAT = {
+  edge: new THREE.MeshBasicMaterial({ color: '#f2c27b', transparent: true, opacity: 0.55, toneMapped: false }),
+  edgeDim: new THREE.MeshBasicMaterial({ color: '#f2c27b', transparent: true, opacity: 0.2, toneMapped: false }),
+  back: new THREE.MeshBasicMaterial({ color: '#ffcf9a', transparent: true, opacity: 0.05, depthWrite: false, side: THREE.DoubleSide }),
+  hour: new THREE.LineBasicMaterial({ color: '#f2c27b', transparent: true, opacity: 0.16 }),
+  slab: new THREE.MeshStandardMaterial({ color: '#f5d29c', emissive: '#f0a85a', emissiveIntensity: 0.45, roughness: 0.4 }),
+  slabToday: new THREE.MeshStandardMaterial({ color: '#fff0d2', emissive: '#ffc27a', emissiveIntensity: 1.1, roughness: 0.4 }),
+  ring: new THREE.MeshBasicMaterial({ color: '#f3b562', toneMapped: false }),
+  line: new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .86, .72), toneMapped: false }),
+  name: flat('#e9d2b6'), nameRed: flat('#ff9c86'), nameBlue: flat('#a9c2f4'),
+  date: flat('#f7ebdc'), dateRed: flat('#ffb3a3'), dateBlue: flat('#c2d4f7'), dateToday: flat('#2a140a'),
+};
+const evMats = {};
+const evMat = (hex) => evMats[hex] ||= new THREE.MeshPhysicalMaterial({ color: hex, roughness: 0.35, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.25,
+  emissive: hex, emissiveIntensity: 0.12, transparent: true, opacity: 0.92 });
+const sundayOf = (k) => { const [y, m, d] = k.split('-').map(Number); return addDays(k, -new Date(y, m - 1, d).getDay()); };
+const weekKeys = () => Array.from({ length: 7 }, (_, i) => addDays(wkStart, i));
+const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+function edgeBox(w, h, d, mat) {   // 상자 모서리 12개를 가는 막대로 (금빛 선)
+  const g = new THREE.Group(), t = 0.02;
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    const a = new THREE.Mesh(new THREE.BoxGeometry(t, t, d), mat); a.position.set(sx * w / 2, sy * h / 2, 0); g.add(a);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(t, h, t), mat); b.position.set(sx * w / 2, 0, sy * d / 2); g.add(b);
+    const c = new THREE.Mesh(new THREE.BoxGeometry(w, t, t), mat); c.position.set(0, sx * h / 2, sy * d / 2); g.add(c);
+  }
+  return g;
+}
+function disposeTree(o) {
+  o.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material && !Object.values(WMAT).includes(m.material) && !Object.values(evMats).includes(m.material) && !Object.values(MAT).includes(m.material)) { m.material.map?.dispose(); m.material.dispose?.(); } });
+}
+function evFace(w, h, ev, small) {   // 일정 블록 앞면 글씨 (짙은 갈색, 또렷하게)
+  const PX = 240;
+  return canvasPlane(Math.max(40, Math.round(w * PX)), Math.max(20, Math.round(h * PX)), w, (g, W, H) => {
+    g.textAlign = 'left'; g.textBaseline = 'top';
+    const pad = Math.min(14, W * .08);
+    if (small) {
+      g.textBaseline = 'middle'; g.font = '800 46px "Noto Sans KR"'; g.fillStyle = '#3a2116';
+      g.fillText(ellipsis(g, (ev.time ? ev.time + ' ' : '') + ev.title, W - pad * 2), pad, H / 2 + 1); return;
+    }
+    g.font = '900 46px "Noto Sans KR"'; g.fillStyle = '#3a2116';
+    g.fillText(ellipsis(g, ev.title, W - pad * 2), pad, pad);
+    if (H > 120) { g.font = '600 34px "Noto Sans KR"'; g.fillStyle = '#7a5440'; g.fillText(ellipsis(g, ev.span, W - pad * 2), pad, pad + 58); }
+  }, { dim: 1 });
+}
+function buildWeek(animate = true) {
+  // 휴대폰(세로 화면)에서는 기둥을 좁고 길게 해 화면을 채운다
+  const mob = innerWidth < 760;
+  Object.assign(WK, mob ? { cw: 1.7, step: 1.86, span: 15, Y: BLOCK.cy + 6.4 } : { cw: 2.08, step: 2.34, span: 7.5, Y: BLOCK.cy - 0.5 });
+  weekGroup.position.y = WK.Y;
+  for (const c of [...weekGroup.children]) { weekGroup.remove(c); disposeTree(c); }
+  weekPick = []; wkLine = null; weekDirty = false;
+  const keys = weekKeys(), t0 = clock.elapsedTime;
+  // 이 주의 일정 → 시간 범위 정하기 (기본 7시~22시, 벗어나는 일정이 있으면 넓힌다)
+  const days = keys.map((k) => {
+    const list = cells[k] ? eventsOf(k) : [];
+    const timed = list.filter((e) => e.time).map((e) => { const s0 = toMin(e.time), d = e.dur || 60; return { ev: e, s: s0, e: Math.min(24 * 60, s0 + d) }; });
+    return { k, all: list.filter((e) => !e.time), timed };
+  });
+  let H0 = 8, H1 = 20;
+  for (const d of days) for (const x of d.timed) { H0 = Math.min(H0, Math.floor(x.s / 60)); H1 = Math.max(H1, Math.ceil(x.e / 60)); }
+  const HY = WK.span / (H1 - H0); wkH = { H0, HY }; const yOf = (min) => WK.yTop - (min / 60 - H0) * HY, yBot = WK.yTop - WK.span;
+  const colH = WK.allY + 0.4 - (yBot - 0.08), colCy = (WK.allY + 0.4 + yBot - 0.08) / 2;
+  const root = new THREE.Group(); weekGroup.add(root);
+
+  // 위 제목: 2027년 1월 3일 – 9일
+  const [a, b] = [keys[0], keys[6]].map((k) => k.split('-').map(Number));
+  const ttl = `${a[0]}년 ${a[1]}월 ${a[2]}일 – ${a[1] === b[1] ? '' : b[1] + '월 '}${b[2]}일`;
+  const tp = canvasPlane(1400, 110, 9.2, (g, W, H) => { g.font = '700 60px "Noto Sans KR"'; g.fillStyle = '#f0d6b4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.letterSpacing = '6px'; g.fillText(ttl, W / 2, H / 2); }, { dim: 1 });
+  tp.position.set(0, 7.0, 0); root.add(tp);
+  // 시간 눈금 (왼쪽)
+  const x0 = -3 * WK.step - WK.cw / 2;
+  for (let h = H0; h <= H1; h += (H1 - H0 > 16 ? 2 : 1)) {
+    const lb = canvasPlane(160, 64, 1.0, (g, W, H) => { g.font = '700 40px "Noto Sans KR"'; g.fillStyle = '#d9b896'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(`${h}시`, W - 8, H / 2); }, { dim: 1 });
+    lb.position.set(x0 - 0.58, yOf(h * 60), 0); root.add(lb);
+  }
+  const hl = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.2), WMAT.back); hl.visible = false; root.add(hl);
+  const lab = canvasPlane(220, 64, 1.1, (g, W, H) => { g.font = '700 36px "Noto Sans KR"'; g.fillStyle = '#e9c9a4'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText('하루 종일', W - 8, H / 2); }, { dim: 1 });
+  lab.position.set(x0 - 0.62, WK.allY, 0); root.add(lab);
+
+  days.forEach((day, c) => {
+    const x = (c - 3) * WK.step, k = day.k, cell = cells[k], inYear = !!cell;
+    const hol = HOLIDAYS[k], red = c === 0 || !!hol, blue = c === 6 && !hol, isToday = k === TODAY.key;
+    const col = new THREE.Group(); col.position.x = x; root.add(col);
+    // 유리 기둥: 금빛 모서리 + 옅은 뒤판 + 시간 줄
+    const eb = edgeBox(WK.cw, colH, WK.cd, inYear ? WMAT.edge : WMAT.edgeDim); eb.position.y = colCy; col.add(eb);
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(WK.cw, colH), WMAT.back); back.position.set(0, colCy, -WK.cd / 2 + 0.01);
+    back.userData.wk = { k, H0, HY }; col.add(back); if (inYear) weekPick.push(back);
+    const pts = [];
+    for (let h = H0; h <= H1; h++) { const y = yOf(h * 60); pts.push(new THREE.Vector3(-WK.cw / 2, y, -WK.cd / 2 + 0.02), new THREE.Vector3(WK.cw / 2, y, -WK.cd / 2 + 0.02)); }
+    pts.push(new THREE.Vector3(-WK.cw / 2, WK.allY - 0.36, -WK.cd / 2 + 0.02), new THREE.Vector3(WK.cw / 2, WK.allY - 0.36, -WK.cd / 2 + 0.02));
+    col.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), WMAT.hour));
+    // 빛나는 받침
+    const slab = new THREE.Mesh(new RoundedBoxGeometry(WK.cw + 0.1, 0.16, WK.cd + 0.2, 3, 0.05), isToday ? WMAT.slabToday : WMAT.slab);
+    slab.position.y = yBot - 0.2; col.add(slab);
+    // 요일 이름과 날짜
+    const nm = new THREE.Mesh(krFlat(DOW[c], 0.36), red ? WMAT.nameRed : blue ? WMAT.nameBlue : WMAT.name); nm.position.set(0, 6.05, 0); col.add(nm);
+    const dd = +k.slice(8);
+    const dn = new THREE.Mesh(krFlat(String(dd), 0.46), isToday ? WMAT.dateToday : red ? WMAT.dateRed : blue ? WMAT.dateBlue : WMAT.date); dn.position.set(0, 5.35, 0.01); col.add(dn);
+    if (isToday) { const disc = new THREE.Mesh(new THREE.CircleGeometry(0.36, 48), WMAT.ring); disc.position.set(0, 5.35, 0); col.add(disc); }
+    if (!inYear) { nm.material = WMAT.edgeDim; dn.material = WMAT.edgeDim; }
+    if (hol) {
+      const hp = canvasPlane(300, 56, 1.6, (g, W, H) => { fitText(g, hol, W - 8, 34, 700); g.fillStyle = '#ff9c86'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(hol, W / 2, H / 2); }, { dim: 1 });
+      hp.position.set(0, 4.86, 0); col.add(hp);
+    }
+    // 하루 종일 일정: 위쪽 칸에 알약 모양으로
+    const allN = Math.min(2, day.all.length);
+    day.all.slice(0, allN).forEach((ev, i) => {
+      const w = WK.cw - 0.12, h = 0.3, y = WK.allY + (allN === 1 ? 0 : 0.16 - i * 0.33);
+      const blk = new THREE.Group(); blk.position.set(0, y, 0.1);
+      const body = new THREE.Mesh(new RoundedBoxGeometry(w, h, 0.18, 2, 0.07), evMat(catOf(ev.cat).color)); blk.add(body);
+      const face = evFace(w - 0.06, h, ev, true); face.position.z = 0.092; blk.add(face);
+      body.userData.wkEv = face.userData.wkEv = { k, id: ev.id, blk, col: c, allDay: true, h };
+      Object.assign(blk.userData, { y, t0: t0 + c * 0.05 + i * 0.04, anim: animate }); col.add(blk); weekPick.push(body, face);
+    });
+    if (day.all.length > 2) {
+      const more = canvasPlane(120, 48, 0.5, (g, W, H) => { g.font = '800 30px "Noto Sans KR"'; g.fillStyle = '#f3b562'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('+' + (day.all.length - 2), W / 2, H / 2); }, { dim: 1 });
+      more.position.set(WK.cw / 2 - 0.2, WK.allY + 0.33, 0.2); col.add(more);
+    }
+    // 시간 일정: 겹치면 나란히 (줄 나누기)
+    const T = day.timed.sort((p, q) => p.s - q.s || q.e - p.e), lanesEnd = [];
+    let group = [], groupEnd = -1;
+    const flush = () => { const n = Math.max(...group.map((g) => g.lane)) + 1; group.forEach((g) => (g.n = n)); group = []; };
+    for (const x of T) {
+      if (x.s >= groupEnd && group.length) { flush(); lanesEnd.length = 0; }
+      let ln = lanesEnd.findIndex((e) => e <= x.s); if (ln < 0) { ln = lanesEnd.length; lanesEnd.push(0); }
+      lanesEnd[ln] = x.e; x.lane = ln; group.push(x); groupEnd = Math.max(groupEnd, x.e);
+    }
+    if (group.length) flush();
+    T.forEach((x, i) => {
+      const full = WK.cw - 0.12, w = full / x.n - (x.n > 1 ? 0.04 : 0), h = Math.max(0.4, (x.e - x.s) / 60 * HY - 0.05);
+      const bx = -full / 2 + full / x.n * (x.lane + 0.5), by = yOf(x.s) - h / 2 - 0.025;
+      const ev = x.ev, endT = `${pad(Math.floor(x.e / 60) % 24)}:${pad(x.e % 60)}`;
+      const blk = new THREE.Group(); blk.position.set(bx, by, 0.05);
+      const body = new THREE.Mesh(new RoundedBoxGeometry(w, h, 0.32, 2, Math.min(0.07, h / 3)), evMat(catOf(ev.cat).color)); blk.add(body);
+      const face = evFace(w - 0.06, h - 0.04, { ...ev, span: `${ev.time}–${endT}` }, h < 0.55); face.position.z = 0.162; blk.add(face);
+      body.userData.wkEv = face.userData.wkEv = { k, id: ev.id, blk, col: c, allDay: false, h, dur: x.e - x.s };
+      Object.assign(blk.userData, { y: by, t0: t0 + 0.15 + c * 0.06 + i * 0.05, anim: animate }); col.add(blk); weekPick.push(body, face);
+    });
+    // 지금 시각 선 (오늘이 이 주에 있을 때)
+    if (isToday) {
+      const now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
+      if (mins >= H0 * 60 && mins <= H1 * 60) {
+        const line = new THREE.Group(); line.position.set(-x, yOf(mins), 0.25);
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(7 * WK.step, 0.028, 0.028), WMAT.line); line.add(bar);
+        const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex, color: new THREE.Color(2.2, 1.6, 1.1), blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, transparent: true }));
+        glow.position.x = x; glow.scale.set(1.4, 1.4, 1); line.add(glow); line.userData.glow = glow;
+        col.add(line); wkLine = line;
+      }
+    }
+  });
+}
+function enterWeek(k) {
+  if (mode === 'day') { sel = null; clearCards(); setPanel(false); cancelEdit(); }
+  const base = k || (sel ? sel.userData.key : TODAY.y === YEAR ? TODAY.key : keyOf(cur, 1));
+  wkStart = sundayOf(base); mode = 'week'; buildWeek(); flyTo(1.5); updateUI();
+}
+function leaveWeek() { if (sel) { sel = null; clearCards(); setPanel(false); cancelEdit(); } }
+function shiftWeek(n) {
+  const ns = addDays(wkStart, n * 7);
+  if (addDays(ns, 6) < `${YEAR}-01-01` || ns > `${YEAR}-12-31`) { toast('2027년 바깥이에요'); return; }
+  wkStart = ns; buildWeek(); updateUI();
+  if (sel && !weekKeys().includes(sel.userData.key)) { sel = null; clearCards(); setPanel(false); cancelEdit(); }
+  const mid = cells[addDays(wkStart, 3)] || cells[wkStart] || cells[addDays(wkStart, 6)];
+  if (mid && mid.userData.mi !== cur) { cur = mid.userData.mi; let dlt = cur * STEP - ringGoal; dlt = Math.atan2(Math.sin(dlt), Math.cos(dlt)); ringGoal += dlt; }
+}
+function weekLabel() {
+  const mid = addDays(wkStart, 3), [, m, d] = mid.split('-').map(Number);
+  const first = new Date(YEAR, m - 1, 1).getDay();
+  return { ko: `${m}월 ${Math.ceil((d + first) / 7)}주`, en: `WEEK · ${wkStart.slice(5).replace('-', '.')} – ${addDays(wkStart, 6).slice(5).replace('-', '.')}` };
+}
+// 끌어서 옮기기: 일정 블록을 다른 요일·시각으로 끌어 놓으면 날짜와 시간이 바뀐다 (구글 일정이면 구글에도)
+const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), dragHit = new THREE.Vector3();
+function dragPoint(e) {
+  ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+  dragPlane.constant = -(weekGroup.position.z + 0.05 * weekGroup.scale.z);
+  if (!ray.ray.intersectPlane(dragPlane, dragHit)) return null;
+  return weekGroup.children[0].worldToLocal(dragHit.clone());
+}
+function dragTarget(p) {
+  const c = Math.min(6, Math.max(0, Math.round(p.x / WK.step + 3))), k = addDays(wkStart, c);
+  if (drag.allDay) return { c, k, time: '' };
+  const top = p.y + drag.dy, mins = Math.round(((WK.yTop - top) / wkH.HY + wkH.H0) * 4) * 15;
+  const m = Math.min(24 * 60 - 15, Math.max(0, mins));
+  return { c, k, time: `${pad(Math.floor(m / 60))}:${pad(m % 60)}`, top: WK.yTop - (m / 60 - wkH.H0) * wkH.HY };
+}
+async function moveEvent(k, id, nk, nt) {
+  const ev = findEv(k, id); if (!ev) return;
+  if (nk === k && (ev.time || '') === nt) { buildWeek(false); return; }
+  if (!cells[nk]) { toast('2027년 날짜로만 옮길 수 있어요'); buildWeek(false); return; }
+  const [, mm, dd] = nk.split('-').map(Number), msg = `${mm}월 ${dd}일${nt ? ' ' + nt : ''}(으)로 옮겼어요`;
+  if (ev.g) {
+    if (ev.multi) { toast('여러 날 이어지는 구글 일정은 끌어서 옮길 수 없어요'); buildWeek(false); return; }
+    try {
+      await gFetch(`${G_API}/${encodeURIComponent(ev.gid)}`, { method: 'PATCH', body: JSON.stringify(toG({ title: ev.title, note: ev.note, cat: ev.cat, time: nt }, nk, ev.dur || 60)) });
+      await gSync(true); toast(msg);
+    } catch (err) { gErr(err); buildWeek(false); }
+    return;
+  }
+  EV[k] = (EV[k] || []).filter((x) => x !== ev); if (!EV[k].length) delete EV[k];
+  ev.time = nt; (EV[nk] ||= []).push(ev); save(); refreshGems(k); refreshGems(nk);
+  if (sel && (sel.userData.key === k || sel.userData.key === nk)) openDay(nk);
+  toast(msg); burst(cells[nk]);
+}
+$('#btnWeek').onclick = () => (mode === 'week' ? goMonth(cur) : enterWeek());
 // ───────────────────────── 조작 ─────────────────────────
-$('#prev').onclick = () => goMonth(cur - 1);
-$('#next').onclick = () => goMonth(cur + 1);
+$('#prev').onclick = () => (mode === 'week' ? shiftWeek(-1) : goMonth(cur - 1));
+$('#next').onclick = () => (mode === 'week' ? shiftWeek(1) : goMonth(cur + 1));
 $('#btnAll').onclick = () => setOverview(mode !== 'overview');
 $('#btnSpark').onclick = (e) => { sparkleOn = !sparkleOn; e.currentTarget.classList.toggle('on', sparkleOn); };
 $('#chips').innerHTML = MONTH_EN.map((_, i) => `<button>${i + 1}</button>`).join('');
 [...$('#chips').children].forEach((b, i) => (b.onclick = () => goMonth(i)));
 addEventListener('keydown', (e) => {
   if (e.target.closest('input,textarea,select')) return;
-  if (e.key === 'ArrowLeft') goMonth(cur - 1);
-  else if (e.key === 'ArrowRight') goMonth(cur + 1);
-  else if (e.key === 'Escape') { if (mode === 'day') closeDay(); else if (mode === 'overview') setOverview(false); }
+  if (e.key === 'ArrowLeft') mode === 'week' ? shiftWeek(-1) : goMonth(cur - 1);
+  else if (e.key === 'ArrowRight') mode === 'week' ? shiftWeek(1) : goMonth(cur + 1);
+  else if (e.key === 'Escape') { if (mode === 'day') closeDay(); else if (mode === 'overview') setOverview(false); else if (mode === 'week') { if (sel) closeDay(); else goMonth(cur); } }
+  else if (e.key === 'w' || e.key === 'W') mode === 'week' ? goMonth(cur) : enterWeek();
   else if (e.key === 'o' || e.key === 'O') setOverview(mode !== 'overview');
   else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); quickAdd(); }
 });
@@ -962,14 +1192,47 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function pick(e) {
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  const hit = ray.intersectObjects([...cardMeshes, ...tiles], false)[0];
-  return hit?.object;
+  const hit = ray.intersectObjects(mode === 'week' ? weekPick : [...cardMeshes, ...tiles], false)[0];
+  pick.point = hit?.point; return hit?.object;
 }
 let down = null, hovered = null;
-renderer.domElement.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  down = { x: e.clientX, y: e.clientY };
+  if (mode !== 'week') return;
+  const o = pick(e), w = o?.userData.wkEv; if (!w) return;
+  const p = dragPoint(e); if (!p) return;
+  const top = w.allDay ? 0 : w.blk.parent.position.y + w.blk.userData.y + w.h / 2;   // 블록 윗변 (주간 판 기준)
+  drag = { ...w, sx: e.clientX, sy: e.clientY, moved: false, dy: top - p.y, x0: w.blk.position.x, to: null };
+  controls.enabled = false; try { renderer.domElement.setPointerCapture(e.pointerId); } catch {}
+});
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
+  drag.moved = true; const p = dragPoint(e); if (!p) return;
+  const tg = dragTarget(p); drag.to = tg;
+  const b = drag.blk; b.userData.anim = false; b.position.x = drag.x0 + (tg.c - drag.col) * WK.step; b.position.z = 0.45;
+  if (!drag.allDay) b.userData.y = tg.top - drag.h / 2 - 0.025;
+  const [, mm, dd] = tg.k.split('-').map(Number), tip = $('#tip');
+  tip.textContent = `${mm}월 ${dd}일 ${DOW[tg.c]}요일${tg.time ? ' · ' + tg.time : ''} 로 옮기기`;
+  tip.style.left = Math.min(e.clientX + 16, innerWidth - 270) + 'px'; tip.style.top = (e.clientY + 16) + 'px'; tip.style.opacity = 1;
+  renderer.domElement.style.cursor = 'grabbing';
+});
 renderer.domElement.addEventListener('pointerup', (e) => {
+  if (drag) {
+    const d = drag; drag = null; controls.enabled = true; $('#tip').style.opacity = 0; renderer.domElement.style.cursor = '';
+    if (d.moved) { down = null; if (d.to) moveEvent(d.k, d.id, d.to.k, d.allDay ? '' : d.to.time); else buildWeek(false); return; }
+  }
   if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6 || introT < 2.2) { down = null; return; }
   down = null; const o = pick(e);
+  if (mode === 'week') {
+    if (o?.userData.wkEv) { const { k, id } = o.userData.wkEv; openDay(k); startEdit(id); return; }
+    if (o?.userData.wk) {   // 빈 칸을 누르면 그 시각으로 새 일정
+      const { k, H0, HY } = o.userData.wk, ly = o.worldToLocal(pick.point.clone()).y + o.position.y;
+      const hr = ly > WK.yTop ? null : Math.min(23, Math.max(0, Math.floor(H0 + (WK.yTop - ly) / HY)));
+      cancelEdit(); openDay(k); $('#fTime').value = hr == null ? '' : `${pad(hr)}:00`; setTimeout(() => $('#fTitle').focus(), 300); return;
+    }
+    if (sel) closeDay(); return;
+  }
   if (o?.userData.card) { const c = o.userData.card.userData; if (c.id) startEdit(c.id); return; }
   if (o?.userData.cell) {
     const cell = o.userData.cell, mi = cell.userData.mi;
@@ -980,10 +1243,10 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   }
   if (mode === 'day') closeDay();
 });
-renderer.domElement.addEventListener('dblclick', (e) => { const o = pick(e); const c = o?.userData.cell; if (c && mode !== 'overview') { if (sel !== c) openDay(c.userData.key); setTimeout(() => $('#fTitle').focus(), 350); } });
+renderer.domElement.addEventListener('dblclick', (e) => { if (mode === 'week') return; const o = pick(e); const c = o?.userData.cell; if (c && mode !== 'overview') { if (sel !== c) openDay(c.userData.key); setTimeout(() => $('#fTitle').focus(), 350); } });
 renderer.domElement.addEventListener('pointermove', (e) => {
-  if (e.pointerType === 'touch') return;
-  const o = pick(e), cell = o?.userData.cell || null;
+  if (e.pointerType === 'touch' || drag) return;
+  const o = pick(e), cell = mode === 'week' ? null : o?.userData.cell || null;
   if (hovered && hovered !== cell) hovered.userData.liftGoal = 0;
   hovered = cell;
   const tip = $('#tip');
@@ -998,13 +1261,14 @@ renderer.domElement.addEventListener('pointermove', (e) => {
     if (mi !== cur || mode === 'overview') { const s = document.createElement('div'); s.className = 'e'; s.textContent = '누르면 이 달로 갑니다'; tip.append(s); }
     tip.style.left = Math.min(e.clientX + 16, innerWidth - 270) + 'px'; tip.style.top = Math.min(e.clientY + 16, innerHeight - 140) + 'px'; tip.style.opacity = 1;
     renderer.domElement.style.cursor = 'pointer';
-  } else { tip.style.opacity = 0; renderer.domElement.style.cursor = o?.userData.card ? 'pointer' : ''; }
+  } else { tip.style.opacity = 0; renderer.domElement.style.cursor = o?.userData.card || o?.userData.wkEv || o?.userData.wk ? 'pointer' : ''; }
 });
 renderer.domElement.addEventListener('pointerleave', () => { $('#tip').style.opacity = 0; if (hovered) hovered.userData.liftGoal = 0; hovered = null; });
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+  renderer.setSize(innerWidth, innerHeight);
+  if (mode === 'week') buildWeek(false);
   if (!fly.on) flyTo(0.6);
 });
 
@@ -1013,14 +1277,14 @@ addEventListener('resize', () => {
 function placeMonths() {
   const e = easeIO(Math.min(1, Math.max(0, ovT * 1.02)));
   months.forEach((mg, i) => {
-    const a = -i * STEP + ringRot, rr = R + (i === cur ? 0 : push * 14);
+    const a = -i * STEP + ringRot, rr = R + (i === cur ? wkT * 12 : push * 14);
     const rx = Math.sin(a) * rr, rz = Math.cos(a) * rr, ry = i === cur ? 0 : -push * 2;
     const gx = (i % 4 - 1.5) * GRID.dx, gy = (2 - ((i / 4) | 0)) * GRID.dy, gz = GRID.z;
     mg.position.set(rx + (gx - rx) * e, ry + (gy - ry) * e, rz + (gz - rz) * e);
     const da = Math.atan2(Math.sin(-a), Math.cos(-a));
     mg.rotation.y = a + da * e;
     const near = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < STEP * 2.2;   // 고리 뒤쪽 달은 투명한 판 너머로 비치지 않게 감춘다
-    mg.visible = e > 0.02 || i === cur || (push < 0.8 && near);
+    mg.visible = wkT < 0.55 && (e > 0.02 || i === cur || (push < 0.8 && near));
   });
 }
 const easeIO = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -1037,13 +1301,33 @@ const tmpQ = new THREE.Quaternion(), qI = new THREE.Quaternion(), perf = { n: 0,
 function frame() {
   const raw = clock.getDelta(), dt = Math.min(raw, 0.05), t = clock.elapsedTime;
   // 느린 기기: 처음 3초의 평균 프레임이 30 fps 아래면 화면 밀도를 1 로 낮춘다
-  if (perf.n >= 0 && introT > 1) { perf.sum += raw; if (++perf.n === 90) { if (perf.sum / 90 > 1 / 30 && renderer.getPixelRatio() > 1 && !Q.get('pr')) { renderer.setPixelRatio(1); composer.setPixelRatio(1); composer.setSize(innerWidth, innerHeight); } perf.n = -1; } }
+  if (perf.n >= 0 && introT > 1 && !Q.get('pr')) {   // 초당 40프레임이 안 되면 0.25씩 낮춘다 (1.25 아래로는 안 내림)
+    perf.sum += raw;
+    if (++perf.n === 60) {
+      const pr = renderer.getPixelRatio();
+      if (perf.sum / 60 > 1 / 40 && pr > 1.25) { renderer.setPixelRatio(Math.max(1.25, pr - 0.25)); perf.n = 0; perf.sum = 0; } else perf.n = -1;
+    }
+  }
   introT += dt;
   starMat.uniforms.uT.value = t; floorMat.uniforms.uT.value = t;
 
   ringRot += (ringGoal - ringRot) * (1 - Math.exp(-dt * 4.2));
   ovT += ((mode === 'overview' ? 1 : 0) - ovT) * (1 - Math.exp(-dt * 3));
-  push += ((mode === 'day' ? 1 : 0) - push) * (1 - Math.exp(-dt * 3.5));
+  push += ((mode === 'day' || mode === 'week' ? 1 : 0) - push) * (1 - Math.exp(-dt * 3.5));
+  wkT += ((mode === 'week' ? 1 : 0) - wkT) * (1 - Math.exp(-dt * 4));
+  if (mode === 'week' && weekDirty) buildWeek(false);
+  weekGroup.visible = wkT > 0.02;
+  if (weekGroup.visible) {
+    const we = easeIO(Math.min(1, wkT * 1.05));
+    weekGroup.position.z = WK.Z - (1 - we) * 8; weekGroup.scale.setScalar(0.8 + 0.2 * we);
+    for (const col of weekGroup.children[0]?.children || []) for (const b of col.children) {
+      const u = b.userData; if (u.t0 == null) continue;
+      if (!u.anim) { b.position.y = u.y; b.scale.setScalar(1); continue; }
+      const p = Math.min(1, Math.max(0, (t - u.t0) / 0.8));   // 일정 블록도 위에서 떨어져 튄다
+      b.position.y = u.y + 4 * (1 - easeOutBounce(p)); b.scale.setScalar(p > 0 ? 1 : 0.001);
+    }
+    if (wkLine) { const s = 1.2 + Math.sin(t * 2.4) * 0.25; wkLine.userData.glow.scale.set(s, s, 1); }
+  }
   placeMonths();
 
   for (const k in cells) {
@@ -1106,14 +1390,14 @@ function frame() {
   else if (camera.view) camera.clearViewOffset();
 
   controls.update();
-  composer.render();
+  renderer.render(scene, camera);
 }
 
 // ───────────────────────── 시작 ─────────────────────────
 (async () => {
   await Promise.race([Promise.all(['500', '700', '900'].map((w) => document.fonts.load(`${w} 40px "Noto Sans KR"`, '가나다월일'))), new Promise((r) => setTimeout(r, 4000))]);
   FONT_KR = new FontLoader().parse(KR_FONT_JSON);
-  for (let d = 1; d <= 31; d++) { const g = krGeo(String(d), 0.44, 0.05); g.translate(0, 0, 0.004); DIG[d] = g; }
+  for (let d = 1; d <= 31; d++) { const g = krFlat(String(d), 0.44); g.translate(0, 0, 0.004); DIG[d] = g; }
   const t0 = performance.now();
   for (let i = 0; i < 12; i++) buildMonth(i);
   for (const tile of tiles) (monthTiles[tile.userData.cell.userData.mi] ||= []).push(tile);
@@ -1122,10 +1406,12 @@ function frame() {
   if (Q.has('ov')) { mode = 'overview'; ovT = 1; }
   const g = goalFor(); camera.position.copy(g.pos).add(new THREE.Vector3(0, 6, 14)); controls.target.copy(g.target); flyTo(2.6);
   updateUI();
+  if (Q.has('wk')) setTimeout(() => { introT = Math.max(introT, 3.5); enterWeek(cells[Q.get('wk')] ? Q.get('wk') : undefined); }, 50);
   if (Q.get('day') && cells[Q.get('day')]) setTimeout(() => { introT = Math.max(introT, 3.5); openDay(Q.get('day')); }, Q.has('skip') ? 50 : 3200);
   $('#loading').style.opacity = 0; setTimeout(() => $('#loading').remove(), 900);
   setTimeout(() => ($('#hint').style.opacity = 0), 12000);
   renderer.setAnimationLoop(frame);
+  if (DEMO) window.__cal = () => ({ weekPick, camera, EV });   // 확인용 (보기용 일정 모드에서만)
 })();
 </script>
 </body>
