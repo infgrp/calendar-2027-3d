@@ -31,6 +31,8 @@
   .tools { display:flex; gap:6px; padding:4px; }
   .tools button { background:none; border:0; height:40px; padding:0 12px; border-radius:12px; white-space:nowrap; }
   .tools button:hover, .tools button.on { background:rgba(255,255,255,.1); }
+  .tools button.add { background:linear-gradient(180deg,#ffd978,#e0a630); color:#2a1a00; font-weight:900; }
+  .tools button.add:hover { filter:brightness(1.08); }
 
   #chips { position:fixed; left:50%; bottom:14px; transform:translateX(-50%); display:flex; gap:4px; padding:5px; z-index:5; max-width:calc(100vw - 24px); overflow-x:auto; scrollbar-width:none; }
   #chips button { flex:0 0 auto; width:42px; height:34px; border:0; border-radius:10px; background:none; font-weight:700; color:var(--dim); }
@@ -69,7 +71,7 @@
   #pForm input, #pForm select, #pForm textarea { width:100%; background:rgba(0,0,0,.28); border:1px solid var(--line); color:var(--ink);
     border-radius:10px; padding:9px 11px; font:inherit; font-size:14px; outline:none; resize:none; color-scheme:dark; }
   #pForm input:focus, #pForm select:focus, #pForm textarea:focus { border-color:rgba(255,201,74,.6); }
-  #pForm .row > input[type=time] { flex:0 0 130px; }
+  #pForm .row > input[type=time] { flex:0 0 128px; }
   #fSubmit { flex:1; border:0; border-radius:10px; padding:10px; font-weight:900; color:#2a1a00; background:linear-gradient(180deg,#ffd978,#e0a630); }
   #fCancel { border:1px solid var(--line); background:none; border-radius:10px; padding:10px 14px; }
   .cats { display:flex; flex-wrap:wrap; gap:6px; }
@@ -114,6 +116,7 @@
     <button id="next" aria-label="다음 달">▶</button>
   </nav>
   <div class="tools glass">
+    <button id="btnAdd" class="add" title="일정 추가 (N)">＋ 일정</button>
     <button id="btnAll" title="열두 달 한눈에 (O)">🗓 <span class="wide">한눈에</span></button>
     <button id="btnSpark" class="on" title="반짝임 켜기/끄기">✨</button>
     <button id="btnExp" title="일정 내보내기 (JSON 파일)">⬇ <span class="wide">내보내기</span></button>
@@ -123,7 +126,7 @@
 </header>
 
 <div id="chips" class="glass"></div>
-<div id="hint" class="glass">날짜를 누르면 그날 일정이 입체로 펼쳐져요 · 드래그 회전 · 휠 확대 · ← → 달 넘기기 · O 한눈에</div>
+<div id="hint" class="glass">＋ 일정 단추나 날짜를 눌러 일정을 넣어요 · 드래그 회전 · 휠 확대 · ← → 달 넘기기 · O 한눈에</div>
 <div id="tip" class="glass"></div>
 <div id="toast" class="glass"></div>
 
@@ -136,7 +139,8 @@
   <ul id="pList"></ul>
   <form id="pForm" autocomplete="off">
     <input id="fTitle" placeholder="일정 제목" maxlength="40" required>
-    <div class="row"><input id="fTime" type="time" title="시간 (비우면 하루 종일)"><input id="fNote" placeholder="메모 (선택)" maxlength="120"></div>
+    <div class="row"><input id="fDate" type="date" min="2027-01-01" max="2027-12-31" required title="날짜"><input id="fTime" type="time" title="시간 (비우면 하루 종일)"></div>
+    <input id="fNote" placeholder="메모 (선택)" maxlength="120">
     <div class="cats" id="fCats"></div>
     <div class="row"><button type="submit" id="fSubmit">＋ 일정 추가</button><button type="button" id="fCancel" hidden>취소</button></div>
   </form>
@@ -231,7 +235,7 @@ controls.minDistance = 2.5; controls.maxDistance = 140; controls.maxPolarAngle =
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.6, 0.5, 0.95);
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.4, 0.45, 1.0);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
@@ -246,9 +250,9 @@ key.position.set(-10, 16, 40); scene.add(key);
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
     fragmentShader: `varying vec3 vP;
       void main(){ float y = vP.y;
-        vec3 top = vec3(.025,.035,.11), mid = vec3(.10,.05,.17), low = vec3(.012,.012,.035);
+        vec3 top = vec3(.012,.028,.07), mid = vec3(.045,.075,.13), low = vec3(.008,.012,.028);
         vec3 c = y > 0. ? mix(mid, top, smoothstep(0., .55, y)) : mix(mid, low, smoothstep(0., .25, -y));
-        c += vec3(.35,.12,.30) * exp(-abs(y - .04) * 22.) * .35;
+        c += vec3(.16,.28,.45) * exp(-abs(y - .04) * 22.) * .3;
         float a = sin(vP.x * 5. + vP.z * 3.) * .5 + .5;
         c += vec3(.05,.35,.30) * smoothstep(.25,.0,abs(y - .32 - .06 * a)) * .16;
         gl_FragColor = vec4(c, 1.); }`,
@@ -286,23 +290,25 @@ const floorMat = new THREE.ShaderMaterial({
     void main(){ vec2 g = abs(fract(vW / 3.) - .5); float l = smoothstep(.035, .0, min(g.x, g.y));
       float r = length(vW); float fade = smoothstep(150., 20., r);
       float ring = smoothstep(1.2, 0., abs(r - 27. - sin(uT * .6) * .4)) * .5;
-      vec3 c = vec3(.35,.45,1.) * l * .22 + vec3(1.,.75,.35) * ring * .35;
+      vec3 c = vec3(.45,.6,1.) * l * .12 + vec3(.7,.85,1.) * ring * .18;
       gl_FragColor = vec4(c * fade, (l * .5 + ring) * fade); }`,
 });
 { const f = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), floorMat); f.rotation.x = -Math.PI / 2; f.position.y = -6.5; scene.add(f); }
 
 // ───────────────────────── 재질 ─────────────────────────
 const phys = (o) => new THREE.MeshPhysicalMaterial(Object.assign({ clearcoat: 1, clearcoatRoughness: 0.035 }, o));
+const glass = (hex, o = {}) => new THREE.MeshPhysicalMaterial(Object.assign({ color: hex, metalness: 0, roughness: 0.07, transmission: 1, thickness: 0.35, ior: 1.42,
+  clearcoat: 1, clearcoatRoughness: 0.03, attenuationColor: new THREE.Color(hex), attenuationDistance: 1.4 }, o));
 const MAT = {
-  tile: phys({ color: '#232c4e', metalness: 0.55, roughness: 0.2 }),
-  tileRed: phys({ color: '#5e1b2e', metalness: 0.55, roughness: 0.2 }),
-  tileBlue: phys({ color: '#183669', metalness: 0.55, roughness: 0.2 }),
-  tileToday: phys({ color: '#6b4c14', metalness: 0.7, roughness: 0.16 }),
-  digit: phys({ color: '#f4ecdc', metalness: 1, roughness: 0.15 }),
-  digitRed: phys({ color: '#ff8d9a', metalness: 1, roughness: 0.14 }),
-  digitBlue: phys({ color: '#9fcbff', metalness: 1, roughness: 0.14 }),
-  gold: phys({ color: '#ffc94a', metalness: 1, roughness: 0.12 }),
-  plate: phys({ color: '#0d1230', metalness: 0.45, roughness: 0.32, clearcoat: 0.7 }),
+  tile: glass('#e8efff'),
+  tileRed: glass('#ffd3dc'),
+  tileBlue: glass('#d2e5ff'),
+  tileToday: glass('#ffe6a6'),
+  digit: phys({ color: '#dfe6f2', metalness: 0.12, roughness: 0.34, iridescence: 0.3 }),
+  digitRed: phys({ color: '#f2879a', metalness: 0.12, roughness: 0.34 }),
+  digitBlue: phys({ color: '#7fb6f2', metalness: 0.12, roughness: 0.34 }),
+  gold: phys({ color: '#ffd27a', metalness: 0.75, roughness: 0.22 }),
+  plate: new THREE.MeshPhysicalMaterial({ color: '#a9c2ff', metalness: 0, roughness: 0.1, transparent: true, opacity: 0.09, clearcoat: 1, clearcoatRoughness: 0.05, depthWrite: false }),
 };
 const GEM_GEO = {
   work: new THREE.OctahedronGeometry(1),
@@ -360,7 +366,7 @@ function buildMonth(mi) {
   plate.position.set(0, BLOCK.cy, -0.32); mg.add(plate);
   // 네온 테두리
   const hue = ((mi / 12) * 0.85 + 0.58) % 1, neon = new THREE.Color().setHSL(hue, 0.85, 0.62);
-  const nm = new THREE.MeshBasicMaterial({ color: neon.clone().multiplyScalar(2.2), toneMapped: false });
+  const nm = new THREE.MeshBasicMaterial({ color: neon.clone().multiplyScalar(0.6), transparent: true, opacity: 0.55 });
   const W = BLOCK.w + 0.06, H = BLOCK.h + 0.06, t = 0.045;
   for (const [w, h, x, y] of [[W, t, 0, H / 2], [W, t, 0, -H / 2], [t, H, -W / 2, 0], [t, H, W / 2, 0]]) {
     const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, t), nm); b.position.set(x, BLOCK.cy + y, -0.2); mg.add(b);
@@ -454,12 +460,12 @@ function refreshGems(k) {
 // ───────────────────────── 하루 일정 카드 ─────────────────────────
 const cardGeo = new RoundedBoxGeometry(2.96, 0.68, 0.12, 3, 0.06);
 const cardMats = {};
-const cardMat = (hex) => cardMats[hex] ||= phys({ color: new THREE.Color(hex).multiplyScalar(0.32), metalness: 0.7, roughness: 0.2 });
+const cardMat = (hex) => cardMats[hex] ||= glass(new THREE.Color(hex).lerp(new THREE.Color('#ffffff'), 0.55).getStyle(), { thickness: 0.15 });
 let cardMeshes = [];
 
 function drawCard(g, w, h, { color, top, title, side, ghost }) {
   g.clearRect(0, 0, w, h);
-  rr(g, 6, 6, w - 12, h - 12, 26); g.fillStyle = ghost ? 'rgba(14,18,40,.55)' : 'rgba(10,14,32,.9)'; g.fill();
+  rr(g, 6, 6, w - 12, h - 12, 26); g.fillStyle = ghost ? 'rgba(10,16,36,.5)' : 'rgba(8,14,32,.95)'; g.fill();
   g.lineWidth = 4; g.strokeStyle = color; g.globalAlpha = ghost ? .5 : .9; g.stroke(); g.globalAlpha = 1;
   rr(g, 22, 26, 14, h - 52, 7); g.fillStyle = color; g.fill();
   g.textBaseline = 'alphabetic'; g.textAlign = 'left';
@@ -513,7 +519,7 @@ for (let i = 0; i < 80; i++) {
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex, color: new THREE.Color(2.4, 2.2, 1.9), blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, transparent: true }));
   sp.visible = false; sp.userData.life = 1; scene.add(sp); glints.push(sp);
 }
-const GLINT_SPOTS = [[-.45, .45], [.45, .45], [-.45, -.45], [.45, -.45], [0, .28], [-.2, -.1], [.2, .15]];
+const GLINT_SPOTS = [[0, .26], [-.2, -.08], [.2, .14], [-.14, .2], [.16, -.06]];
 let sparkleOn = true, glintAcc = 0;
 function spawnGlint() {
   const sp = glints.find((g) => !g.visible); if (!sp) return;
@@ -537,15 +543,15 @@ const coneMat = (hex) => new THREE.ShaderMaterial({
   vertexShader: `varying float vZ; varying vec3 vN; varying vec3 vV;
     void main(){ vZ = position.z; vec4 mv = modelViewMatrix * vec4(position,1.); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
   fragmentShader: `uniform vec3 uC; uniform float uA; varying float vZ; varying vec3 vN; varying vec3 vV;
-    void main(){ float f = pow(abs(dot(normalize(vN), normalize(vV))), 1.6); float a = pow(1. - clamp(vZ,0.,1.), 1.4) * f * .16 * uA;
+    void main(){ float f = pow(abs(dot(normalize(vN), normalize(vV))), 1.6); float a = pow(1. - clamp(vZ,0.,1.), 1.4) * f * .07 * uA;
       gl_FragColor = vec4(uC * a, a); }`,
 });
 const coneGeo = new THREE.ConeGeometry(1, 1, 40, 1, true); coneGeo.translate(0, -0.5, 0); coneGeo.rotateX(-Math.PI / 2);
-const lights = [['#ff7ab8', -8, 0.0], ['#7cd4ff', 0, 2.1], ['#ffd36a', 8, 4.2]].map(([hex, x, ph]) => {
-  const L = new THREE.SpotLight(hex, 4.2, 0, 0.2, 0.65, 0);
+const lights = [['#ffffff', -8, 0.0], ['#a8d8ff', 0, 2.1], ['#ffe6b8', 8, 4.2]].map(([hex, x, ph]) => {
+  const L = new THREE.SpotLight(hex, 2.6, 0, 0.2, 0.65, 0);
   L.position.set(x, 13, R + 9); const tg = new THREE.Object3D(); scene.add(tg); L.target = tg; scene.add(L);
   const cone = new THREE.Mesh(coneGeo, coneMat(hex)); cone.position.copy(L.position); scene.add(cone);
-  return { L, tg, cone, ph, base: 4.2 };
+  return { L, tg, cone, ph, base: 2.6 };
 });
 
 // ───────────────────────── 상태 · 카메라 ─────────────────────────
@@ -601,7 +607,7 @@ function updateUI() {
   $('#mKo').textContent = `${cur + 1}월`; $('#mEn').textContent = MONTH_EN[cur];
   [...$('#chips').children].forEach((b, i) => b.classList.toggle('on', i === cur));
   $('#btnAll').classList.toggle('on', mode === 'overview');
-  months.forEach((mg, i) => { mg.userData.neon.color.copy(mg.userData.neonBase).multiplyScalar(i === cur || mode === 'overview' ? 2.2 : 0.9); });
+  months.forEach((mg, i) => { mg.userData.neon.color.copy(mg.userData.neonBase).multiplyScalar(i === cur || mode === 'overview' ? 0.6 : 0.3); });
 }
 
 // ───────────────────────── 하루 창 ─────────────────────────
@@ -609,7 +615,7 @@ let editId = null;
 function openDay(k) {
   const cell = cells[k]; if (!cell) return;
   if (cell.userData.mi !== cur) goMonth(cell.userData.mi);
-  sel = cell; mode = 'day'; buildCards(k); renderPanel(); setPanel(true); flyTo(1.2); updateUI();
+  sel = cell; mode = 'day'; if (!editId) $('#fDate').value = k; buildCards(k); renderPanel(); setPanel(true); flyTo(1.2); updateUI();
 }
 function closeDay(fly_ = true) {
   sel = null; clearCards(); setPanel(false); cancelEdit();
@@ -642,12 +648,12 @@ function renderPanel() {
 }
 function startEdit(id) {
   if (!sel) return; const ev = (EV[sel.userData.key] || []).find((e) => e.id === id); if (!ev) return;
-  editId = id; $('#fTitle').value = ev.title; $('#fTime').value = ev.time || ''; $('#fNote').value = ev.note || '';
+  editId = id; $('#fDate').value = sel.userData.key; $('#fTitle').value = ev.title; $('#fTime').value = ev.time || ''; $('#fNote').value = ev.note || '';
   const r = $(`#fCats input[value="${ev.cat}"]`); if (r) r.checked = true;
   $('#fSubmit').textContent = '✓ 고친 내용 저장'; $('#fCancel').hidden = false; renderPanel(); $('#fTitle').focus();
 }
 function cancelEdit() {
-  editId = null; $('#pForm').reset(); $('#fCats input').checked = true;
+  editId = null; $('#pForm').reset(); $('#fCats input').checked = true; if (sel) $('#fDate').value = sel.userData.key;
   $('#fSubmit').textContent = '＋ 일정 추가'; $('#fCancel').hidden = true;
 }
 function delEvent(id) {
@@ -658,13 +664,30 @@ function afterChange(k) { refreshGems(k); if (sel && sel.userData.key === k) { b
 $('#pForm').addEventListener('submit', (e) => {
   e.preventDefault(); if (!sel) return;
   const title = $('#fTitle').value.trim(); if (!title) return;
-  const k = sel.userData.key, cat = $('#fCats input:checked')?.value || 'etc';
+  const k = $('#fDate').value, from = sel.userData.key;
+  if (!cells[k]) { toast('2027년 날짜를 골라 주세요'); return; }
+  const cat = $('#fCats input:checked')?.value || 'etc';
   const data = { title, time: $('#fTime').value, note: $('#fNote').value.trim(), cat };
   EV[k] ||= [];
-  if (editId) { const ev = EV[k].find((x) => x.id === editId); if (ev) Object.assign(ev, data); toast('고쳤어요'); }
-  else { EV[k].push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...data }); toast('일정을 넣었어요 ✨'); burst(sel); }
-  save(); cancelEdit(); afterChange(k);
+  if (editId) {
+    const old = (EV[from] || []).find((x) => x.id === editId);
+    if (old) {
+      Object.assign(old, data);
+      if (k !== from) { EV[from] = EV[from].filter((x) => x !== old); if (!EV[from].length) delete EV[from]; EV[k].push(old); }
+    }
+    toast(k !== from ? '날짜를 옮겨 고쳤어요' : '고쳤어요');
+  } else { EV[k].push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...data }); toast('일정을 넣었어요 ✨'); }
+  if (!EV[k].length) delete EV[k];
+  save(); editId = null; refreshGems(from);
+  if (k !== from) { openDay(k); refreshGems(k); }
+  cancelEdit(); afterChange(k); burst(cells[k]);
 });
+function quickAdd() {
+  const k = sel ? sel.userData.key : TODAY.y === YEAR ? TODAY.key : keyOf(cur, 1);
+  if (!sel || sel.userData.key !== k) openDay(k);
+  cancelEdit(); renderPanel(); setTimeout(() => $('#fTitle').focus(), 350);
+}
+$('#btnAdd').onclick = quickAdd;
 $('#fCancel').onclick = () => { cancelEdit(); renderPanel(); };
 $('#pClose').onclick = () => closeDay();
 $('#fCats').innerHTML = CATS.map((c, i) => `<label style="color:${c.color}"><input type="radio" name="cat" value="${c.id}"${i ? '' : ' checked'}><i style="background:${c.color}"></i><span>${c.name}</span></label>`).join('');
@@ -703,7 +726,7 @@ $('#impFile').onchange = async (e) => {
 $('#prev').onclick = () => goMonth(cur - 1);
 $('#next').onclick = () => goMonth(cur + 1);
 $('#btnAll').onclick = () => setOverview(mode !== 'overview');
-$('#btnSpark').onclick = (e) => { sparkleOn = !sparkleOn; e.currentTarget.classList.toggle('on', sparkleOn); bloom.strength = sparkleOn ? 0.62 : 0.25; lights.forEach((l) => (l.cone.visible = sparkleOn)); };
+$('#btnSpark').onclick = (e) => { sparkleOn = !sparkleOn; e.currentTarget.classList.toggle('on', sparkleOn); bloom.strength = sparkleOn ? 0.42 : 0.18; lights.forEach((l) => (l.cone.visible = sparkleOn)); };
 $('#chips').innerHTML = MONTH_EN.map((_, i) => `<button>${i + 1}</button>`).join('');
 [...$('#chips').children].forEach((b, i) => (b.onclick = () => goMonth(i)));
 addEventListener('keydown', (e) => {
@@ -712,6 +735,7 @@ addEventListener('keydown', (e) => {
   else if (e.key === 'ArrowRight') goMonth(cur + 1);
   else if (e.key === 'Escape') { if (mode === 'day') closeDay(); else if (mode === 'overview') setOverview(false); }
   else if (e.key === 'o' || e.key === 'O') setOverview(mode !== 'overview');
+  else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); quickAdd(); }
 });
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -731,11 +755,12 @@ renderer.domElement.addEventListener('pointerup', (e) => {
     const cell = o.userData.cell, mi = cell.userData.mi;
     if (mode === 'overview') { goMonth(mi); return; }
     if (mi !== cur) { goMonth(mi); return; }
-    if (sel === cell) { closeDay(); return; }
+    if (sel === cell) return;
     openDay(cell.userData.key); return;
   }
   if (mode === 'day') closeDay();
 });
+renderer.domElement.addEventListener('dblclick', (e) => { const o = pick(e); const c = o?.userData.cell; if (c && mode !== 'overview') { if (sel !== c) openDay(c.userData.key); setTimeout(() => $('#fTitle').focus(), 350); } });
 renderer.domElement.addEventListener('pointermove', (e) => {
   if (e.pointerType === 'touch') return;
   const o = pick(e), cell = o?.userData.cell || null;
@@ -774,7 +799,8 @@ function placeMonths() {
     mg.position.set(rx + (gx - rx) * e, ry + (gy - ry) * e, rz + (gz - rz) * e);
     const da = Math.atan2(Math.sin(-a), Math.cos(-a));
     mg.rotation.y = a + da * e;
-    mg.visible = i === cur || push < 0.8;
+    const near = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < STEP * 2.2;   // 고리 뒤쪽 달은 투명한 판 너머로 비치지 않게 감춘다
+    mg.visible = e > 0.02 || i === cur || (push < 0.8 && near);
   });
 }
 const easeIO = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -825,7 +851,7 @@ function frame() {
   });
 
   // 반짝이
-  if (sparkleOn && introT > 1.2) { glintAcc += dt * (mode === 'overview' ? 40 : 22); while (glintAcc > 1) { spawnGlint(); glintAcc--; } }
+  if (sparkleOn && introT > 1.2) { glintAcc += dt * (mode === 'overview' ? 16 : 9); while (glintAcc > 1) { spawnGlint(); glintAcc--; } }
   for (const sp of glints) if (sp.visible) {
     sp.userData.life += dt / sp.userData.dur; const L = sp.userData.life;
     if (L >= 1) { sp.visible = false; continue; }
