@@ -80,6 +80,20 @@
   .cats label:has(input:checked) { color:var(--ink); border-color:currentColor; background:rgba(255,255,255,.06); }
   .cats i { width:9px; height:9px; border-radius:3px; transform:rotate(45deg); }
 
+  .gmark { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:6px; font-size:13px; font-weight:900; color:#0b1430;
+    background:conic-gradient(#4285f4 0 25%, #34a853 0 50%, #fbbc05 0 75%, #ea4335 0); }
+  #btnG.off .gmark { filter:grayscale(1) brightness(.8); }
+  #btnG.busy .gmark { animation:gspin 1s linear infinite; }
+  @keyframes gspin { to { transform:rotate(360deg); } }
+  #gMenu { position:fixed; top:66px; right:14px; z-index:9; display:grid; padding:6px; gap:2px; min-width:220px; }
+  #gMenu[hidden] { display:none; }
+  #gMenu button { background:none; border:0; text-align:left; padding:9px 12px; border-radius:10px; font-size:14px; }
+  #gMenu button:hover { background:rgba(255,255,255,.1); }
+  .gchk { display:flex; align-items:center; gap:7px; font-size:13px; color:var(--dim); cursor:pointer; }
+  .gchk input { width:auto !important; accent-color:#4285f4; }
+  .gtag { display:inline-block; margin-left:6px; padding:0 6px; border-radius:6px; font-size:11px; font-weight:700; color:#cfe0ff; background:rgba(66,133,244,.28); vertical-align:2px; }
+  #fSubmit:disabled { filter:grayscale(.6); opacity:.7; }
+
   #loading { position:fixed; inset:0; display:grid; place-items:center; background:#05060f; z-index:20; font-size:15px; color:var(--dim); transition:opacity .8s; }
   #loading b { display:block; font-size:42px; color:var(--gold); font-weight:900; letter-spacing:.06em; text-align:center; }
   #toast { position:fixed; left:50%; top:76px; transform:translateX(-50%); padding:9px 16px; font-size:13.5px; z-index:8; opacity:0; transition:opacity .3s; pointer-events:none; }
@@ -96,6 +110,7 @@
     #chips { bottom:8px; }
     #panel { top:auto; left:8px; right:8px; bottom:8px; width:auto; height:56vh; transform:translateY(calc(100% + 24px)); }
     #panel.open { transform:none; }
+    #gMenu { top:116px; right:8px; }
   }
 </style>
 <script type="importmap">
@@ -121,9 +136,15 @@
     <button id="btnSpark" class="on" title="반짝임 켜기/끄기">✨</button>
     <button id="btnExp" title="일정 내보내기 (JSON 파일)">⬇ <span class="wide">내보내기</span></button>
     <button id="btnImp" title="일정 가져오기 (JSON 파일)">⬆ <span class="wide">가져오기</span></button>
+    <button id="btnG" title="구글 캘린더와 연결"><b class="gmark">G</b> <span class="wide" id="gLbl">구글 연결</span></button>
     <input type="file" id="impFile" accept=".json,application/json" hidden>
   </div>
 </header>
+<div id="gMenu" class="glass" hidden>
+  <button id="gmSync">↻ 지금 맞추기</button>
+  <button id="gmUp">⬆ 이 달력 일정 구글로 올리기</button>
+  <button id="gmOff">✕ 연결 끊기</button>
+</div>
 
 <div id="chips" class="glass"></div>
 <div id="hint" class="glass">＋ 일정 단추나 날짜를 눌러 일정을 넣어요 · 드래그 회전 · 휠 확대 · ← → 달 넘기기 · O 한눈에</div>
@@ -142,6 +163,7 @@
     <div class="row"><input id="fDate" type="date" min="2027-01-01" max="2027-12-31" required title="날짜"><input id="fTime" type="time" title="시간 (비우면 하루 종일)"></div>
     <input id="fNote" placeholder="메모 (선택)" maxlength="120">
     <div class="cats" id="fCats"></div>
+    <label id="fGWrap" class="gchk" hidden><input type="checkbox" id="fG" checked> 구글 캘린더에도 저장</label>
     <div class="row"><button type="submit" id="fSubmit">＋ 일정 추가</button><button type="button" id="fCancel" hidden>취소</button></div>
   </form>
 </aside>
@@ -202,7 +224,13 @@ if (DEMO) EV = {
   '2027-03-02': [{ id: 'd9', title: '입학식', time: '10:00', cat: 'class' }],
 };
 const save = () => { if (!DEMO) localStorage.setItem(LS, JSON.stringify(EV)); };
-const eventsOf = (k) => (EV[k] || []).slice().sort((a, b) => (a.time || '').localeCompare(b.time || '') || a.title.localeCompare(b.title));
+// 구글 캘린더에서 받아 온 일정 (마지막으로 맞춘 모습을 이 기기에 남겨 둔다. 토큰은 저장하지 않는다)
+const GLS = 'calendar-2027-3d.gcache.v1', GON = 'calendar-2027-3d.gconnected';
+let GEV = {};
+try { if (!DEMO) GEV = JSON.parse(localStorage.getItem(GLS) || '{}') || {}; } catch { GEV = {}; }
+let gTok = null, gExp = 0;   // 구글 접근 토큰은 메모리에만 (새로 고치면 다시 연결)
+const saveG = () => { if (!DEMO) localStorage.setItem(GLS, JSON.stringify(GEV)); };
+const eventsOf = (k) => [...(EV[k] || []), ...(GEV[k] || [])].sort((a, b) => (a.time || '').localeCompare(b.time || '') || a.title.localeCompare(b.title));
 
 // 오늘 (테스트: ?today=2027-03-15)
 const TODAY = (() => {
@@ -216,7 +244,7 @@ if (TODAY.y < YEAR) {
 
 // ───────────────────────── 장면 ─────────────────────────
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(+Q.get("pr") || Math.min(2, Math.max(devicePixelRatio, 1.5)));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -233,11 +261,12 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.dampingFactor = 0.08;
 controls.minDistance = 2.5; controls.maxDistance = 140; controls.maxPolarAngle = Math.PI * 0.62;
 
-const composer = new EffectComposer(renderer);
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth * renderer.getPixelRatio(), innerHeight * renderer.getPixelRatio(), { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.4, 0.45, 1.0);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
+composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight);
 
 scene.add(new THREE.HemisphereLight(0xa8b8ff, 0x1c1030, 0.55));
 const key = new THREE.DirectionalLight(0xfff1dc, 1.1);
@@ -296,9 +325,9 @@ const floorMat = new THREE.ShaderMaterial({
 { const f = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), floorMat); f.rotation.x = -Math.PI / 2; f.position.y = -6.5; scene.add(f); }
 
 // ───────────────────────── 재질 ─────────────────────────
-const phys = (o) => new THREE.MeshPhysicalMaterial(Object.assign({ clearcoat: 1, clearcoatRoughness: 0.035 }, o));
-const glass = (hex, o = {}) => new THREE.MeshPhysicalMaterial(Object.assign({ color: hex, metalness: 0, roughness: 0.07, transmission: 1, thickness: 0.35, ior: 1.42,
-  clearcoat: 1, clearcoatRoughness: 0.03, attenuationColor: new THREE.Color(hex), attenuationDistance: 1.4 }, o));
+const phys = (o) => new THREE.MeshPhysicalMaterial(Object.assign({ clearcoat: 1, clearcoatRoughness: 0.15 }, o));
+const glass = (hex, o = {}) => new THREE.MeshPhysicalMaterial(Object.assign({ color: hex, metalness: 0, roughness: 0.16, transmission: 1, thickness: 0.35, ior: 1.42,
+  clearcoat: 1, clearcoatRoughness: 0.2, attenuationColor: new THREE.Color(hex), attenuationDistance: 1.4 }, o));
 const MAT = {
   tile: glass('#e8efff'),
   tileRed: glass('#ffd3dc'),
@@ -307,8 +336,9 @@ const MAT = {
   digit: phys({ color: '#dfe6f2', metalness: 0.12, roughness: 0.34, iridescence: 0.3 }),
   digitRed: phys({ color: '#f2879a', metalness: 0.12, roughness: 0.34 }),
   digitBlue: phys({ color: '#7fb6f2', metalness: 0.12, roughness: 0.34 }),
-  gold: phys({ color: '#ffd27a', metalness: 0.75, roughness: 0.22 }),
-  plate: new THREE.MeshPhysicalMaterial({ color: '#a9c2ff', metalness: 0, roughness: 0.1, transparent: true, opacity: 0.09, clearcoat: 1, clearcoatRoughness: 0.05, depthWrite: false }),
+  gold: phys({ color: '#e9c477', metalness: 0.55, roughness: 0.32 }),
+  plate: new THREE.MeshPhysicalMaterial({ color: '#a9c2ff', metalness: 0, roughness: 0.6, transparent: true, opacity: 0.1, clearcoat: 0, specularIntensity: 0.08, depthWrite: false }),
+  title: phys({ color: '#e3c27e', metalness: 0.35, roughness: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.2 }),
 };
 const GEM_GEO = {
   work: new THREE.OctahedronGeometry(1),
@@ -321,7 +351,6 @@ const GEM_GEO = {
 };
 const GEM_MAT = Object.fromEntries(CATS.map((c) => [c.id, phys({ color: c.color, metalness: .25, roughness: .06, iridescence: .7, iridescenceIOR: 1.6, emissive: c.color, emissiveIntensity: .55 })]));
 const tileGeo = new RoundedBoxGeometry(0.98, 0.98, 0.32, 4, 0.09);
-const headGeo = new RoundedBoxGeometry(0.98, 0.44, 0.12, 3, 0.05);
 const S = 1.14, Y0 = 2.5 * S, R = 27, STEP = Math.PI * 2 / 12;
 const BLOCK = { w: 9.0, h: 10.4, cy: 1.35 };
 
@@ -350,50 +379,61 @@ function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
 let ringRot = 0, ovT = 0, push = 0;
 const GRID = { dx: 10.1, dy: 11.5, z: 27 };
 const months = [], cells = {}, tiles = [], gemsAll = [];
-let FONT;
+let FONT_KR;
+// Noto Sans KR 700 에서 달력에 쓰는 18글자만 뽑은 three.js 글꼴 (tools/make_font.py, SIL OFL 1.1)
+const KR_FONT_JSON = {"glyphs":{"0":{"ha":590,"x_min":0,"x_max":590,"o":"m 295 -14 q 164 30 220 -14 q 76 159 107 73 q 44 374 44 246 q 76 586 44 501 q 164 712 107 670 q 295 754 220 754 q 427 712 371 754 q 514 585 483 669 q 546 374 546 501 q 514 159 546 246 q 427 30 483 73 q 295 -14 371 -14 m 295 101 q 353 126 328 101 q 392 210 378 151 q 406 374 406 270 q 392 536 406 477 q 353 617 378 594 q 295 641 328 641 q 238 617 264 641 q 198 536 213 594 q 183 374 183 477 q 198 210 183 270 q 238 126 213 151 q 295 101 264 101"},"1":{"ha":590,"x_min":0,"x_max":590,"o":"m 82 0 l 82 120 l 242 120 l 242 587 l 107 587 l 107 679 q 203 704 163 689 q 279 741 244 718 l 388 741 l 388 120 l 527 120 l 527 0"},"2":{"ha":590,"x_min":0,"x_max":590,"o":"m 43 0 l 43 85 q 215 252 144 175 q 325 395 287 329 q 363 519 363 462 q 350 582 363 555 q 313 624 337 609 q 252 638 288 638 q 178 616 212 638 q 117 562 145 593 l 35 641 q 141 725 87 697 q 271 754 196 754 q 394 726 341 754 q 475 646 446 697 q 504 526 504 595 q 471 390 504 459 q 381 251 437 320 q 257 115 325 182 q 319 122 286 119 q 379 124 353 124 l 539 124 l 539 0"},"3":{"ha":590,"x_min":0,"x_max":590,"o":"m 273 -14 q 169 0 215 -14 q 87 36 123 13 q 26 89 52 60 l 95 182 q 169 128 129 151 q 260 106 210 106 q 326 118 298 106 q 370 153 355 130 q 386 209 386 176 q 369 272 386 246 q 307 313 351 299 q 183 327 263 327 l 183 433 q 290 448 251 433 q 346 488 329 462 q 362 546 362 513 q 336 614 362 589 q 263 638 310 638 q 190 621 224 638 q 124 573 157 603 l 48 664 q 151 730 97 705 q 270 754 205 754 q 395 731 341 754 q 480 664 450 708 q 510 557 510 620 q 478 454 510 497 q 387 388 446 411 l 387 383 q 462 347 428 372 q 515 286 495 323 q 534 200 534 249 q 498 85 534 133 q 403 12 463 37 q 273 -14 344 -14"},"4":{"ha":590,"x_min":0,"x_max":590,"o":"m 337 0 l 337 455 q 339 532 337 487 q 343 609 341 576 l 338 609 q 310 549 325 579 q 279 488 295 519 l 164 304 l 562 304 l 562 192 l 21 192 l 21 292 l 297 741 l 474 741 l 474 0"},"5":{"ha":590,"x_min":0,"x_max":590,"o":"m 277 -14 q 172 0 218 -14 q 90 37 126 14 q 26 87 54 60 l 94 181 q 140 143 115 160 q 194 116 164 126 q 257 106 223 106 q 325 122 295 106 q 371 168 354 138 q 388 242 388 199 q 353 341 388 306 q 263 376 319 376 q 208 367 231 376 q 152 338 185 359 l 85 381 l 105 741 l 501 741 l 501 617 l 232 617 l 218 460 q 261 475 240 470 q 307 480 282 480 q 421 455 369 480 q 504 379 473 431 q 535 246 535 327 q 499 106 535 164 q 404 17 462 47 q 277 -14 345 -14"},"6":{"ha":590,"x_min":0,"x_max":590,"o":"m 316 -14 q 216 8 264 -14 q 130 76 167 30 q 71 192 93 121 q 50 360 50 262 q 73 538 50 463 q 137 660 97 613 q 229 731 177 708 q 337 754 280 754 q 454 729 405 754 q 537 670 504 705 l 459 582 q 409 620 440 604 q 346 636 378 636 q 264 610 301 636 q 206 524 228 584 q 184 360 184 464 q 201 207 184 264 q 248 123 219 149 q 313 97 277 97 q 364 113 341 97 q 400 159 386 128 q 414 234 414 189 q 400 306 414 278 q 364 348 387 334 q 308 362 340 362 q 245 343 278 362 q 184 279 212 325 l 177 378 q 224 426 197 406 q 281 456 252 446 q 335 466 311 466 q 446 441 397 466 q 521 365 494 416 q 548 234 548 314 q 516 102 548 158 q 432 17 485 47 q 316 -14 379 -14"},"7":{"ha":590,"x_min":0,"x_max":590,"o":"m 186 0 q 203 178 191 96 q 237 331 215 259 q 295 474 259 404 q 383 617 330 544 l 50 617 l 50 741 l 542 741 l 542 651 q 439 501 478 573 q 378 355 399 429 q 348 195 358 281 q 334 0 339 109"},"8":{"ha":590,"x_min":0,"x_max":590,"o":"m 295 -14 q 168 11 224 -14 q 80 81 112 36 q 47 184 47 126 q 64 269 47 232 q 111 332 82 305 q 174 377 140 359 l 174 382 q 104 456 132 412 q 76 557 76 499 q 105 661 76 617 q 184 729 134 705 q 299 753 235 753 q 413 728 365 753 q 488 660 461 704 q 514 556 514 616 q 501 488 514 520 q 465 430 487 456 q 419 387 444 405 l 419 382 q 482 337 454 364 q 527 272 510 310 q 544 184 544 235 q 512 83 544 128 q 425 12 481 38 q 295 -14 369 -14 m 341 423 q 381 483 368 452 q 394 547 394 514 q 383 600 394 577 q 349 637 371 624 q 296 650 327 650 q 232 626 258 650 q 206 557 206 602 q 223 499 206 523 q 272 457 241 474 q 341 423 303 439 m 298 90 q 354 102 330 90 q 393 135 379 113 q 407 189 407 158 q 394 239 407 218 q 360 277 382 261 q 308 308 338 294 q 242 338 278 322 q 193 277 212 313 q 174 200 174 242 q 190 142 174 167 q 235 104 207 118 q 298 90 263 90"},"9":{"ha":590,"x_min":0,"x_max":590,"o":"m 255 -14 q 135 11 186 -14 q 52 70 85 36 l 130 159 q 182 121 150 136 q 247 106 214 106 q 308 120 279 106 q 358 168 337 135 q 392 254 380 200 q 405 387 405 308 q 387 538 405 482 q 341 619 370 594 q 275 643 312 643 q 225 628 248 643 q 189 583 202 613 q 175 507 175 553 q 188 435 175 464 q 224 393 201 407 q 280 379 248 379 q 344 398 311 379 q 404 462 377 417 l 411 363 q 364 316 392 336 q 308 285 337 296 q 252 274 279 274 q 143 300 191 274 q 67 377 95 325 q 40 507 40 428 q 72 639 40 583 q 157 724 104 694 q 273 754 210 754 q 374 733 326 754 q 459 667 421 711 q 517 553 496 622 q 539 387 539 483 q 516 206 539 282 q 452 82 493 131 q 361 10 412 33 q 255 -14 310 -14"},"월":{"ha":920,"x_min":0,"x_max":920,"o":"m 264 462 l 397 462 l 397 301 l 264 301 m 687 838 l 820 838 l 820 302 l 687 302 m 55 420 l 41 512 q 230 513 130 512 q 433 518 330 514 q 633 531 536 522 l 640 449 q 438 429 540 435 q 239 422 336 423 q 55 420 142 420 m 173 273 l 820 273 l 820 56 l 306 56 l 306 -17 l 174 -17 l 174 140 l 689 140 l 689 183 l 173 183 m 174 9 l 842 9 l 842 -83 l 174 -83 m 524 409 l 728 409 l 728 329 l 524 329 m 335 824 q 456 807 404 824 q 537 759 508 790 q 566 685 566 728 q 537 612 566 643 q 456 564 508 581 q 335 547 404 547 q 214 564 266 547 q 132 612 161 581 q 103 685 103 643 q 132 759 103 728 q 214 807 161 790 q 335 824 266 824 m 335 737 q 257 724 286 737 q 227 685 227 711 q 257 647 227 660 q 335 634 286 634 q 414 647 385 634 q 442 685 442 660 q 414 724 442 711 q 335 737 385 737"},"년":{"ha":920,"x_min":0,"x_max":920,"o":"m 682 838 l 816 838 l 816 157 l 682 157 m 458 734 l 727 734 l 727 630 l 458 630 m 204 34 l 836 34 l 836 -73 l 204 -73 m 204 217 l 337 217 l 337 -21 l 204 -21 m 91 779 l 223 779 l 223 344 l 91 344 m 91 384 l 165 384 q 359 390 266 384 q 550 413 451 396 l 563 305 q 365 281 461 287 q 165 275 269 275 l 91 275 m 458 562 l 727 562 l 727 457 l 458 457"},"일":{"ha":920,"x_min":0,"x_max":920,"o":"m 301 811 q 428 783 373 811 q 516 709 484 756 q 549 599 549 661 q 516 490 549 537 q 428 415 484 442 q 301 388 373 388 q 175 415 231 388 q 86 489 119 442 q 54 599 54 537 q 86 709 54 661 q 175 784 119 757 q 301 811 231 811 m 302 703 q 241 691 268 703 q 198 655 214 678 q 183 599 183 632 q 198 543 183 566 q 241 507 214 519 q 302 495 267 495 q 362 507 336 495 q 404 543 389 519 q 420 599 420 566 q 404 655 420 632 q 362 691 389 678 q 302 703 335 703 m 677 837 l 810 837 l 810 374 l 677 374 m 193 336 l 810 336 l 810 83 l 325 83 l 325 -30 l 194 -30 l 194 179 l 678 179 l 678 234 l 193 234 m 194 25 l 833 25 l 833 -79 l 194 -79"},"화":{"ha":920,"x_min":0,"x_max":920,"o":"m 255 289 l 388 289 l 388 140 l 255 140 m 644 837 l 777 837 l 777 -89 l 644 -89 m 731 461 l 894 461 l 894 352 l 731 352 m 47 65 l 31 173 q 207 174 111 173 q 403 181 302 175 q 597 199 503 187 l 607 103 q 410 77 510 85 q 218 67 310 68 q 47 65 125 65 m 48 736 l 593 736 l 593 632 l 48 632 m 321 595 q 439 573 388 595 q 519 512 490 551 q 548 421 548 473 q 519 330 548 370 q 439 269 490 291 q 321 247 388 247 q 204 269 255 247 q 124 330 153 291 q 95 421 95 370 q 124 512 95 473 q 204 573 153 551 q 321 595 255 595 m 321 495 q 248 476 276 495 q 221 421 221 456 q 248 366 221 385 q 321 347 276 347 q 394 366 367 347 q 422 421 422 385 q 394 476 422 456 q 321 495 367 495 m 255 833 l 388 833 l 388 658 l 255 658"},"수":{"ha":920,"x_min":0,"x_max":920,"o":"m 390 811 l 506 811 l 506 767 q 490 664 506 714 q 441 572 473 615 q 363 495 409 529 q 257 437 317 461 q 124 402 196 414 l 72 509 q 186 536 136 517 q 275 581 237 555 q 339 638 314 607 q 377 702 364 669 q 390 767 390 735 m 415 811 l 531 811 l 531 767 q 544 702 531 735 q 582 638 557 669 q 646 581 607 607 q 734 536 684 555 q 849 509 785 517 l 797 402 q 664 437 724 414 q 558 495 604 461 q 480 573 512 530 q 431 665 448 616 q 415 767 415 714 m 390 251 l 523 251 l 523 -89 l 390 -89 m 41 335 l 879 335 l 879 227 l 41 227"},"목":{"ha":920,"x_min":0,"x_max":920,"o":"m 143 801 l 772 801 l 772 474 l 143 474 m 641 697 l 274 697 l 274 578 l 641 578 m 40 386 l 878 386 l 878 281 l 40 281 m 392 497 l 524 497 l 524 357 l 392 357 m 133 214 l 777 214 l 777 -89 l 644 -89 l 644 110 l 133 110"},"금":{"ha":920,"x_min":0,"x_max":920,"o":"m 144 796 l 730 796 l 730 691 l 144 691 m 41 463 l 880 463 l 880 358 l 41 358 m 650 796 l 781 796 l 781 722 q 778 595 781 663 q 754 437 775 527 l 621 438 q 646 596 643 529 q 650 722 650 663 m 139 261 l 777 261 l 777 -79 l 139 -79 m 647 157 l 270 157 l 270 26 l 647 26"},"토":{"ha":920,"x_min":0,"x_max":920,"o":"m 139 379 l 790 379 l 790 274 l 139 274 m 41 120 l 880 120 l 880 13 l 41 13 m 393 326 l 526 326 l 526 73 l 393 73 m 139 775 l 783 775 l 783 668 l 274 668 l 274 340 l 139 340 m 233 578 l 762 578 l 762 475 l 233 475"}},"familyName":"Noto Sans KR","ascender":1160,"descender":-288,"underlinePosition":-100,"underlineThickness":50,"boundingBox":{"yMin":-288,"xMin":0,"yMax":1160,"xMax":1000},"resolution":1000,"original_font_information":{"license":"SIL Open Font License 1.1 (Noto Sans KR)"}};
 
-function textGeo(str, size, depth) {
-  const g = new TextGeometry(str, { font: FONT, size, depth, curveSegments: 6, bevelEnabled: true, bevelThickness: depth * 0.18, bevelSize: size * 0.025, bevelSegments: 2 });
-  g.computeBoundingBox(); return g;
-}
 const DIG = [];
+
+// 가운데가 볼록한 구면(반지름 RS). 판·타일·글자가 모두 이 면을 따라 놓인다
+const RS = 19;
+const surfZ = (x, y) => Math.sqrt(Math.max(0, RS * RS - x * x - (y - BLOCK.cy) ** 2)) - RS;
+const surfN = (x, y) => new THREE.Vector3(x, y - BLOCK.cy, surfZ(x, y) + RS).normalize();
+const Z_AXIS = new THREE.Vector3(0, 0, 1);
+function onSurf(obj, x, y, dz = 0) {
+  const n = surfN(x, y);
+  obj.position.set(x, y, surfZ(x, y)).addScaledVector(n, dz);
+  obj.quaternion.setFromUnitVectors(Z_AXIS, n);
+  return obj;
+}
+function krGeo(str, size, depth, align = 'center') {
+  const g = new TextGeometry(str, { font: FONT_KR, size, depth, curveSegments: 10, bevelEnabled: true, bevelThickness: depth * 0.2, bevelSize: size * 0.02, bevelSegments: 3 });
+  g.computeBoundingBox(); const bb = g.boundingBox;
+  g.translate(align === 'center' ? -(bb.min.x + bb.max.x) / 2 : -bb.min.x, -(bb.min.y + bb.max.y) / 2, 0);
+  return g;
+}
 
 function buildMonth(mi) {
   const mg = new THREE.Group(); mg.userData.mi = mi;
   scene.add(mg);   // 자리는 매 장면 placeMonths() 가 고리 ↔ 벽 사이에서 정한다
 
-  const plate = new THREE.Mesh(new RoundedBoxGeometry(BLOCK.w, BLOCK.h, 0.24, 4, 0.14), MAT.plate);
-  plate.position.set(0, BLOCK.cy, -0.32); mg.add(plate);
-  // 네온 테두리
-  const hue = ((mi / 12) * 0.85 + 0.58) % 1, neon = new THREE.Color().setHSL(hue, 0.85, 0.62);
+  // 볼록한 유리판
+  const pg = new THREE.PlaneGeometry(BLOCK.w, BLOCK.h, 60, 70); pg.translate(0, BLOCK.cy, 0);
+  const pp = pg.attributes.position;
+  for (let i = 0; i < pp.count; i++) pp.setZ(i, surfZ(pp.getX(i), pp.getY(i)) - 0.34);
+  pg.computeVertexNormals();
+  mg.add(new THREE.Mesh(pg, MAT.plate));
+  // 가는 테두리 (곡면을 따라)
+  const hue = ((mi / 12) * 0.85 + 0.58) % 1, neon = new THREE.Color().setHSL(hue, 0.6, 0.7);
   const nm = new THREE.MeshBasicMaterial({ color: neon.clone().multiplyScalar(0.6), transparent: true, opacity: 0.55 });
-  const W = BLOCK.w + 0.06, H = BLOCK.h + 0.06, t = 0.045;
-  for (const [w, h, x, y] of [[W, t, 0, H / 2], [W, t, 0, -H / 2], [t, H, -W / 2, 0], [t, H, W / 2, 0]]) {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, t), nm); b.position.set(x, BLOCK.cy + y, -0.2); mg.add(b);
-  }
+  const hw = BLOCK.w / 2, y1 = BLOCK.cy - BLOCK.h / 2, y2 = BLOCK.cy + BLOCK.h / 2, pts = [];
+  const edge = (xa, ya, xb, yb, n) => { for (let i = 0; i < n; i++) { const x = xa + (xb - xa) * i / n, y = ya + (yb - ya) * i / n; pts.push(new THREE.Vector3(x, y, surfZ(x, y) - 0.3)); } };
+  edge(-hw, y1, hw, y1, 40); edge(hw, y1, hw, y2, 46); edge(hw, y2, -hw, y2, 40); edge(-hw, y2, -hw, y1, 46);
+  mg.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.1), 360, 0.022, 6, true), nm));
   mg.userData.neon = nm; mg.userData.neonBase = neon.clone();
 
-  // 제목: 큰 금빛 숫자 + 영문 달 이름
-  const ng = textGeo(String(mi + 1), 1.05, 0.26); ng.translate(-ng.boundingBox.min.x, 0, 0);
-  const num = new THREE.Mesh(ng, MAT.gold); num.position.set(-3.95, 4.72, 0); mg.add(num);
-  const nw = ng.boundingBox.max.x - ng.boundingBox.min.x;
-  const eg = textGeo(MONTH_EN[mi], 0.4, 0.12); eg.translate(-eg.boundingBox.min.x, 0, 0);
-  const en = new THREE.Mesh(eg, MAT.digit); en.position.set(-3.95 + nw + 0.28, 4.74, 0); mg.add(en);
-  const ko = canvasPlane(512, 96, 2.6, (g, w, h) => {
-    g.font = '700 44px "Noto Sans KR"'; g.fillStyle = '#c9c1da'; g.textAlign = 'right'; g.textBaseline = 'middle';
-    g.fillText(`${YEAR}년 ${mi + 1}월`, w - 6, h / 2);
+  // 제목: 입체 한글 "N월" + 영문·연도 작은 글씨
+  mg.add(onSurf(new THREE.Mesh(krGeo(`${mi + 1}월`, 0.92, 0.24), MAT.title), 0, 5.2, 0));
+  const sub = canvasPlane(1024, 96, 4.2, (g, w, h) => {
+    g.font = '500 46px "Noto Sans KR"'; g.fillStyle = '#c8d3e8'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.letterSpacing = '14px'; g.fillText(`${MONTH_EN[mi]} · ${YEAR}`, w / 2, h / 2);
   });
-  ko.position.set(4.0 - 1.3, 5.92, 0.02); mg.add(ko);
+  mg.add(onSurf(sub, 0, 4.45, 0.02));
 
-  // 요일 머리
+  // 요일: 입체 한글
   for (let c = 0; c < 7; c++) {
-    const hb = new THREE.Mesh(headGeo, c === 0 ? MAT.tileRed : c === 6 ? MAT.tileBlue : MAT.tile);
-    hb.position.set((c - 3) * S, 3.88, -0.05); mg.add(hb);
-    const lab = canvasPlane(128, 56, 0.6, (g, w, h) => {
-      g.font = '900 40px "Noto Sans KR"'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillStyle = c === 0 ? '#ff9aa5' : c === 6 ? '#a9d0ff' : '#efe6d4'; g.fillText(DOW[c], w / 2, h / 2 + 2);
-    });
-    lab.position.set((c - 3) * S, 3.88, 0.02); mg.add(lab);
+    const m = new THREE.Mesh(krGeo(DOW[c], 0.3, 0.07), c === 0 ? MAT.digitRed : c === 6 ? MAT.digitBlue : MAT.digit);
+    mg.add(onSurf(m, (c - 3) * S, 3.86, -0.02));
   }
 
   // 날짜 타일
@@ -403,12 +443,12 @@ function buildMonth(mi) {
     const hol = HOLIDAYS[k], mem = MEMORIAL[k], isToday = k === TODAY.key;
     const red = c === 0 || !!hol, blue = c === 6 && !hol;
     const cell = new THREE.Group();
-    const home = new THREE.Vector3((c - 3) * S, Y0 - r * S, 0);
-    cell.position.copy(home);
+    onSurf(cell, (c - 3) * S, Y0 - r * S, 0);
+    const home = cell.position.clone(), qHome = cell.quaternion.clone(), nrm = surfN((c - 3) * S, Y0 - r * S);
     const tile = new THREE.Mesh(tileGeo, isToday ? MAT.tileToday : red ? MAT.tileRed : blue ? MAT.tileBlue : MAT.tile);
     tile.userData.cell = cell; cell.add(tile); tiles.push(tile);
     const dg = new THREE.Mesh(DIG[d], red ? MAT.digitRed : blue ? MAT.digitBlue : isToday ? MAT.gold : MAT.digit);
-    dg.position.set(0, 0.03, 0.16); cell.add(dg);
+    dg.position.set(0, 0.04, 0.16); cell.add(dg);
     if (hol || mem) {
       const lab = canvasPlane(256, 64, 0.9, (g, w, h) => {
         fitText(g, hol ? shortHol(hol) : mem, w - 16, 40, 700);
@@ -425,11 +465,11 @@ function buildMonth(mi) {
       cell.add(fr); cell.userData.todayMat = fm;
     }
     const gems = new THREE.Group(); cell.add(gems);
-    Object.assign(cell.userData, { key: k, mi, d, dow: c, home, lift: 0, liftGoal: 0, gems, hol, mem });
+    Object.assign(cell.userData, { key: k, mi, d, dow: c, home, qHome, nrm, lift: 0, liftGoal: 0, gems, hol, mem });
     // 처음 장면: 사방에서 날아와 쌓이기
     const sp = new THREE.Vector3().randomDirection().multiplyScalar(10 + Math.random() * 18);
     cell.userData.from = home.clone().add(sp);
-    cell.userData.fromRot = new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+    cell.userData.fromQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6));
     cell.userData.delay = Math.random() * 1.1 + 0.06 * Math.min((mi - startMonth + 12) % 12, (startMonth - mi + 12) % 12);
     mg.add(cell); cells[k] = cell;
     refreshGems(k);
@@ -465,7 +505,7 @@ let cardMeshes = [];
 
 function drawCard(g, w, h, { color, top, title, side, ghost }) {
   g.clearRect(0, 0, w, h);
-  rr(g, 6, 6, w - 12, h - 12, 26); g.fillStyle = ghost ? 'rgba(10,16,36,.5)' : 'rgba(8,14,32,.95)'; g.fill();
+  rr(g, 6, 6, w - 12, h - 12, 26); g.fillStyle = ghost ? 'rgba(10,16,36,.5)' : 'rgba(8,14,32,.98)'; g.fill();
   g.lineWidth = 4; g.strokeStyle = color; g.globalAlpha = ghost ? .5 : .9; g.stroke(); g.globalAlpha = 1;
   rr(g, 22, 26, 14, h - 52, 7); g.fillStyle = color; g.fill();
   g.textBaseline = 'alphabetic'; g.textAlign = 'left';
@@ -481,7 +521,7 @@ function buildCards(k) {
   if (cell.userData.hol) items.push({ color: '#ff8d9a', top: '공휴일', title: cell.userData.hol, side: '' });
   if (cell.userData.mem) items.push({ color: '#cfd6e6', top: '기념일', title: cell.userData.mem, side: '' });
   const list = eventsOf(k);
-  for (const ev of list.slice(0, 7)) { const c = catOf(ev.cat); items.push({ color: c.color, top: ev.time || '하루 종일', title: ev.title, side: c.name + (ev.note ? ' · 메모' : ''), id: ev.id }); }
+  for (const ev of list.slice(0, 7)) { const c = catOf(ev.cat); items.push({ color: c.color, top: ev.time || '하루 종일', title: ev.title, side: c.name + (ev.g ? ' · 구글' : '') + (ev.note ? ' · 메모' : ''), id: ev.id }); }
   if (list.length > 7) items.push({ color: '#ffd978', top: '', title: `그 밖에 ${list.length - 7}개 더`, side: '' });
   if (!list.length) items.push({ color: '#8a84a3', top: '일정 없음', title: innerWidth < 760 ? '아래 창에서 추가해 보세요' : '오른쪽 창에서 추가해 보세요', side: '', ghost: true });
   const n = items.length, gap = 0.78;
@@ -562,7 +602,7 @@ const monthTiles = [];
 const clock = new THREE.Clock();
 let introT = Q.has('skip') ? 99 : 0;
 const fly = { on: false, t: 0, dur: 1.4, p0: new THREE.Vector3(), q0: new THREE.Vector3(), goal: null };
-let panelOpen = false, vo = { x: 0, y: 0 };
+let panelOpen = false, vo = { x: 0, y: 0 }, dimS = 1;
 
 function fitDist(w, h) {
   const t = Math.tan(THREE.MathUtils.degToRad(FOV / 2)), a = camera.aspect;
@@ -638,6 +678,7 @@ function renderPanel() {
     const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = c.color; dot.style.color = c.color;
     const tx = document.createElement('div'); tx.className = 'txt';
     const t1 = document.createElement('div'); t1.className = 't1'; t1.textContent = ev.title;
+    if (ev.g) { const gt = document.createElement('span'); gt.className = 'gtag'; gt.textContent = '구글'; t1.append(gt); }
     const t2 = document.createElement('div'); t2.className = 't2'; t2.textContent = `${ev.time || '하루 종일'} · ${c.name}` + (ev.note ? `\n${ev.note}` : '');
     tx.append(t1, t2);
     const act = document.createElement('div'); act.className = 'act';
@@ -647,27 +688,54 @@ function renderPanel() {
   }
 }
 function startEdit(id) {
-  if (!sel) return; const ev = (EV[sel.userData.key] || []).find((e) => e.id === id); if (!ev) return;
+  if (!sel) return; const ev = findEv(sel.userData.key, id); if (!ev) return;
   editId = id; $('#fDate').value = sel.userData.key; $('#fTitle').value = ev.title; $('#fTime').value = ev.time || ''; $('#fNote').value = ev.note || '';
   const r = $(`#fCats input[value="${ev.cat}"]`); if (r) r.checked = true;
-  $('#fSubmit').textContent = '✓ 고친 내용 저장'; $('#fCancel').hidden = false; renderPanel(); $('#fTitle').focus();
+  $('#fSubmit').textContent = '✓ 고친 내용 저장'; $('#fCancel').hidden = false; gFormUI(); renderPanel(); $('#fTitle').focus();
+  if (ev.multi) toast('여러 날 이어지는 구글 일정은 제목·메모·종류만 고쳐져요');
 }
 function cancelEdit() {
   editId = null; $('#pForm').reset(); $('#fCats input').checked = true; if (sel) $('#fDate').value = sel.userData.key;
-  $('#fSubmit').textContent = '＋ 일정 추가'; $('#fCancel').hidden = true;
+  $('#fSubmit').textContent = '＋ 일정 추가'; $('#fCancel').hidden = true; $('#fG').checked = true; gFormUI();
 }
-function delEvent(id) {
-  const k = sel.userData.key; EV[k] = (EV[k] || []).filter((e) => e.id !== id); if (!EV[k].length) delete EV[k];
+const findEv = (k, id) => eventsOf(k).find((e) => e.id === id);
+async function delEvent(id) {
+  const k = sel.userData.key, ev = findEv(k, id); if (!ev) return;
+  if (ev.g) {
+    if (ev.multi && !confirm(`'${ev.title}' 은(는) 여러 날 이어지는 구글 일정이에요. 모든 날에서 지울까요?`)) return;
+    try { await gFetch(`${G_API}/${encodeURIComponent(ev.gid)}`, { method: 'DELETE' }); } catch (err) { gErr(err); return; }
+    dropG(ev.gid); if (editId === id) cancelEdit(); toast('구글 캘린더에서 지웠어요'); return;
+  }
+  EV[k] = (EV[k] || []).filter((e) => e.id !== id); if (!EV[k].length) delete EV[k];
   save(); if (editId === id) cancelEdit(); afterChange(k); toast('일정을 지웠어요');
 }
 function afterChange(k) { refreshGems(k); if (sel && sel.userData.key === k) { buildCards(k); renderPanel(); } }
-$('#pForm').addEventListener('submit', (e) => {
+$('#pForm').addEventListener('submit', async (e) => {
   e.preventDefault(); if (!sel) return;
   const title = $('#fTitle').value.trim(); if (!title) return;
   const k = $('#fDate').value, from = sel.userData.key;
   if (!cells[k]) { toast('2027년 날짜를 골라 주세요'); return; }
   const cat = $('#fCats input:checked')?.value || 'etc';
   const data = { title, time: $('#fTime').value, note: $('#fNote').value.trim(), cat };
+  const old0 = editId ? findEv(from, editId) : null;
+  if (old0?.g || (gTok && !$('#fGWrap').hidden && $('#fG').checked)) {   // 구글 캘린더 쪽으로 저장
+    const btn = $('#fSubmit'); btn.disabled = true;
+    try {
+      if (old0?.g) {
+        const body = old0.multi ? { summary: title, description: data.note, extendedProperties: { private: { cal3dCat: cat } } } : toG(data, k, old0.dur || 60);
+        await gFetch(`${G_API}/${encodeURIComponent(old0.gid)}`, { method: 'PATCH', body: JSON.stringify(body) });
+      } else {
+        await gFetch(G_API, { method: 'POST', body: JSON.stringify(toG(data, k)) });
+        if (old0) { EV[from] = (EV[from] || []).filter((x) => x.id !== old0.id); if (!EV[from].length) delete EV[from]; save(); }
+      }
+      await gSync(true);
+    } catch (err) { gErr(err); btn.disabled = false; return; }
+    btn.disabled = false;
+    toast(old0?.g ? '구글 일정을 고쳤어요' : old0 ? '구글 캘린더로 옮겼어요 ✨' : '구글 캘린더에 넣었어요 ✨');
+    const to = old0?.multi ? from : k; editId = null;
+    if (to !== from) openDay(to);
+    cancelEdit(); afterChange(to); burst(cells[to]); return;
+  }
   EV[k] ||= [];
   if (editId) {
     const old = (EV[from] || []).find((x) => x.id === editId);
@@ -721,6 +789,152 @@ $('#impFile').onchange = async (e) => {
   } catch { toast('파일을 읽지 못했어요'); }
   e.target.value = '';
 };
+
+
+// ───────────────────────── 구글 캘린더 양방향 연결 ─────────────────────────
+// 백엔드 없이 브라우저가 Google Identity Services 토큰으로 Calendar API 를 직접 부른다.
+// GCID 는 공개되는 OAuth 웹 클라이언트 ID 이다 (비밀값 아님). 승인된 출처: https://infgrp.github.io
+const GCID = Q.get('gcid') || '';
+const G_SCOPE = 'https://www.googleapis.com/auth/calendar.events';
+const G_API = 'https://www.googleapis.com/calendar/v3/calendars/primary/events';
+let gClient = null, gWait = null, gBusy = false, gLast = 0, gSeq = 0, gisP = null;
+const loadGIS = () => gisP ||= new Promise((res, rej) => {
+  const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
+  sc.onload = res; sc.onerror = () => { gisP = null; rej(new Error('gis')); }; document.head.append(sc);
+});
+if (GCID && !DEMO) setTimeout(() => loadGIS().catch(() => {}), 1500);   // 단추를 누를 때 팝업이 막히지 않게 미리 받아 둔다
+
+async function gConnect(prompt) {
+  if (!GCID) { toast('구글 연결 설정(클라이언트 ID)이 아직 없어요'); return false; }
+  try { await loadGIS(); } catch { toast('구글 로그인 스크립트를 받지 못했어요'); return false; }
+  gClient ||= google.accounts.oauth2.initTokenClient({
+    client_id: GCID, scope: G_SCOPE,
+    callback: (r) => { const w = gWait; gWait = null; if (!w) return;
+      if (r.error || !r.access_token) { toast('구글 연결이 취소됐어요'); w(false); return; }
+      gTok = r.access_token; gExp = Date.now() + (Number(r.expires_in || 3600) - 60) * 1000;
+      if (!DEMO) localStorage.setItem(GON, '1'); updG(); w(true); },
+    error_callback: () => { const w = gWait; gWait = null; if (w) { toast('구글 창이 닫혔어요'); w(false); } },
+  });
+  return new Promise((res) => { gWait = res; gClient.requestAccessToken({ prompt }); });
+}
+async function gFetch(url, opt = {}) {
+  if (!gTok || Date.now() > gExp) { if (!(await gConnect(''))) throw new Error('auth'); }
+  const r = await fetch(url, { ...opt, headers: { Authorization: 'Bearer ' + gTok, 'Content-Type': 'application/json' } });
+  if (r.status === 401) { gTok = null; updG(); throw new Error('auth'); }
+  if (r.status === 204 || r.status === 410) return null;          // 지움 완료 / 이미 지워짐
+  if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + (await r.text()).slice(0, 300));
+  return r.json();
+}
+function gErr(e) {
+  console.warn('google', e);
+  if (String(e.message).startsWith('auth')) toast('구글 연결이 끊겼어요. G 단추를 눌러 다시 연결해 주세요');
+  else if (/HTTP 403/.test(e.message)) toast('구글이 허락하지 않았어요 (권한·API 설정 확인)');
+  else toast('구글 캘린더와 주고받지 못했어요');
+}
+
+// 날짜·시간은 모두 서울 시간으로 맞춘다
+const seoulFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+function seoulOf(iso) { const p = Object.fromEntries(seoulFmt.formatToParts(new Date(iso)).map((x) => [x.type, x.value])); return { key: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` }; }
+function addDays(k, n) { const [y, m, d] = k.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1, d + n)); return t.toISOString().slice(0, 10); }
+const plain = (h) => String(h || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+
+function fromG(ge) {   // 구글 일정 하나 → [날짜, 달력 일정] 목록 (여러 날 하루 종일 일정은 날마다 펼친다)
+  if (ge.status === 'cancelled' || !ge.start) return [];
+  const base = { gid: ge.id, g: true, title: (plain(ge.summary) || '(제목 없음)').slice(0, 40), note: plain(ge.description).slice(0, 120), cat: catOf(ge.extendedProperties?.private?.cal3dCat).id };
+  if (ge.start.date) {
+    const s = ge.start.date, e = ge.end?.date || addDays(s, 1), multi = e > addDays(s, 1), out = [];
+    for (let k = s, i = 0; k < e && i < 400; k = addDays(k, 1), i++) if (cells[k]) out.push([k, { ...base, id: `g:${ge.id}:${k}`, time: '', multi }]);
+    return out;
+  }
+  const st = seoulOf(ge.start.dateTime), dur = ge.end?.dateTime ? Math.max(5, Math.round((new Date(ge.end.dateTime) - new Date(ge.start.dateTime)) / 60000)) : 60;
+  return cells[st.key] ? [[st.key, { ...base, id: `g:${ge.id}`, time: st.time, dur, multi: false }]] : [];
+}
+function toG(d, k, dur = 60) {   // 달력 일정 → 구글 일정 본문
+  const body = { summary: d.title, description: d.note || '', extendedProperties: { private: { cal3dCat: d.cat } } };
+  if (d.time) {
+    const st = new Date(`${k}T${d.time}:00+09:00`);
+    body.start = { dateTime: st.toISOString(), timeZone: 'Asia/Seoul', date: null };
+    body.end = { dateTime: new Date(+st + dur * 60000).toISOString(), timeZone: 'Asia/Seoul', date: null };
+  } else { body.start = { date: k, dateTime: null, timeZone: null }; body.end = { date: addDays(k, 1), dateTime: null, timeZone: null }; }
+  return body;
+}
+
+async function gSync(quiet) {
+  const my = ++gSeq; gBusy = true; updG();
+  try {
+    const all = []; let pt = '';
+    do {
+      const u = new URL(G_API);
+      const qs = { timeMin: `${YEAR}-01-01T00:00:00+09:00`, timeMax: `${YEAR + 1}-01-01T00:00:00+09:00`, singleEvents: 'true', orderBy: 'startTime', maxResults: '2500' };
+      if (pt) qs.pageToken = pt;
+      for (const [a, b] of Object.entries(qs)) u.searchParams.set(a, b);
+      const j = await gFetch(u); all.push(...(j.items || [])); pt = j.nextPageToken || '';
+    } while (pt);
+    if (my !== gSeq) return;   // 더 나중에 시작한 맞추기가 있으면 그쪽 결과를 쓴다
+    const old = GEV; GEV = {};
+    for (const ge of all) for (const [k, ev] of fromG(ge)) (GEV[k] ||= []).push(ev);
+    saveG(); gLast = Date.now();
+    for (const k of new Set([...Object.keys(old), ...Object.keys(GEV)])) refreshGems(k);
+    if (sel) { buildCards(sel.userData.key); renderPanel(); }
+    if (!quiet) toast(`구글 일정 ${all.filter((g) => g.status !== 'cancelled').length}개와 맞췄어요`);
+  } catch (e) { if (my === gSeq) gErr(e); }
+  finally { if (my === gSeq) { gBusy = false; updG(); } }
+}
+function dropG(gid) {   // 지운 구글 일정을 화면에서 바로 뺀다
+  for (const k of Object.keys(GEV)) { const n = GEV[k].length; GEV[k] = GEV[k].filter((e) => e.gid !== gid); if (GEV[k].length !== n) { if (!GEV[k].length) delete GEV[k]; refreshGems(k); } }
+  saveG(); if (sel) { buildCards(sel.userData.key); renderPanel(); }
+}
+function updG() {
+  const b = $('#btnG'), was = localStorage.getItem(GON) === '1';
+  b.classList.toggle('on', !!gTok); b.classList.toggle('off', !gTok); b.classList.toggle('busy', gBusy);
+  $('#gLbl').textContent = gBusy ? '맞추는 중…' : gTok ? '구글 연결됨' : was ? '구글 다시 연결' : '구글 연결';
+  b.title = gTok ? '구글 캘린더 메뉴' : '구글 캘린더와 연결';
+  gFormUI();
+}
+function gFormUI() {   // 연결되어 있고, 새 일정이거나 이 달력에만 있는 일정을 고칠 때 '구글에도 저장' 상자를 보인다
+  const ed = editId && sel ? findEv(sel.userData.key, editId) : null;
+  $('#fGWrap').hidden = !gTok || !!ed?.g;
+  if (ed && !ed.g) $('#fGWrap').lastChild.textContent = ' 구글 캘린더로 옮기기'; else $('#fGWrap').lastChild.textContent = ' 구글 캘린더에도 저장';
+  if (ed && !ed.g && !$('#fG').dataset.touched) $('#fG').checked = false;
+}
+$('#fG').addEventListener('change', (e) => (e.target.dataset.touched = '1'));
+$('#pForm').addEventListener('reset', () => delete $('#fG').dataset.touched);
+
+$('#btnG').onclick = async (e) => {
+  e.stopPropagation();
+  if (gTok && Date.now() < gExp) { $('#gMenu').hidden = !$('#gMenu').hidden; return; }
+  if (await gConnect(localStorage.getItem(GON) === '1' ? '' : 'consent')) { try { await gSync(false); } catch {} }
+};
+addEventListener('pointerdown', (e) => { if (!e.target.closest('#gMenu,#btnG')) $('#gMenu').hidden = true; });
+$('#gmSync').onclick = async () => { $('#gMenu').hidden = true; try { await gSync(false); } catch {} };
+$('#gmUp').onclick = async () => {
+  $('#gMenu').hidden = true;
+  const jobs = Object.entries(EV).flatMap(([k, l]) => l.map((ev) => [k, ev]));
+  if (!jobs.length) { toast('이 달력에만 있는 일정이 없어요'); return; }
+  if (!confirm(`이 달력에만 있는 일정 ${jobs.length}개를 구글 캘린더로 올릴까요?\n올린 일정은 구글 일정이 되어 양쪽에서 함께 바뀝니다.`)) return;
+  let n = 0; gBusy = true; updG();
+  for (const [k, ev] of jobs) {
+    try { await gFetch(G_API, { method: 'POST', body: JSON.stringify(toG(ev, k)) }); }
+    catch (err) { gErr(err); break; }
+    EV[k] = EV[k].filter((x) => x !== ev); if (!EV[k].length) delete EV[k]; n++;
+  }
+  save(); gBusy = false;
+  try { await gSync(true); } catch {}
+  toast(`${n}개를 구글 캘린더로 올렸어요`);
+};
+$('#gmOff').onclick = () => {
+  $('#gMenu').hidden = true;
+  if (!confirm('구글 캘린더 연결을 끊을까요?\n구글에 있는 일정은 그대로이고, 이 화면에서만 사라집니다.')) return;
+  try { if (gTok) google.accounts.oauth2.revoke(gTok, () => {}); } catch {}
+  gTok = null; gExp = 0; const ks = Object.keys(GEV); GEV = {}; localStorage.removeItem(GLS); localStorage.removeItem(GON);
+  ks.forEach(refreshGems); if (sel) { buildCards(sel.userData.key); renderPanel(); }
+  updG(); toast('구글 연결을 끊었어요');
+};
+// 다른 곳(휴대폰 구글 캘린더 등)에서 바꾼 것을 창으로 돌아올 때 다시 받아 온다
+const gRefresh = () => { if (gTok && Date.now() < gExp && !gBusy && Date.now() - gLast > 45000) gSync(true).catch(() => {}); };
+addEventListener('focus', gRefresh);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) gRefresh(); });
+updG();
 
 // ───────────────────────── 조작 ─────────────────────────
 $('#prev').onclick = () => goMonth(cur - 1);
@@ -805,9 +1019,11 @@ function placeMonths() {
 }
 const easeIO = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const easeOutBack = (t) => { const c = 1.5; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
-const tmpQ = new THREE.Quaternion(), qI = new THREE.Quaternion();
+const tmpQ = new THREE.Quaternion(), qI = new THREE.Quaternion(), perf = { n: 0, sum: 0 };
 function frame() {
-  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  const raw = clock.getDelta(), dt = Math.min(raw, 0.05), t = clock.elapsedTime;
+  // 느린 기기: 처음 3초의 평균 프레임이 30 fps 아래면 화면 밀도를 1 로 낮춘다
+  if (perf.n >= 0 && introT > 1) { perf.sum += raw; if (++perf.n === 90) { if (perf.sum / 90 > 1 / 30 && renderer.getPixelRatio() > 1 && !Q.get('pr')) { renderer.setPixelRatio(1); composer.setPixelRatio(1); composer.setSize(innerWidth, innerHeight); } perf.n = -1; } }
   introT += dt;
   starMat.uniforms.uT.value = t; floorMat.uniforms.uT.value = t;
 
@@ -821,12 +1037,13 @@ function frame() {
     u.lift += (u.liftGoal + (c === sel ? 0.55 : 0) - u.lift) * (1 - Math.exp(-dt * 10));
     if (introT < 3.5) {
       const p = Math.min(1, Math.max(0, (introT - 0.25 - u.delay) / 1.25)), e = easeOutBack(p);
-      c.position.lerpVectors(u.from, u.home, e); c.position.z += u.lift;
-      tmpQ.setFromEuler(u.fromRot); c.quaternion.slerpQuaternions(tmpQ, qI, Math.min(1, easeIO(p)));
+      c.position.lerpVectors(u.from, u.home, e).addScaledVector(u.nrm, u.lift);
+      c.quaternion.slerpQuaternions(u.fromQ, u.qHome, Math.min(1, easeIO(p)));
       c.visible = p > 0;
     } else {
-      c.position.set(u.home.x, u.home.y, u.home.z + u.lift);
-      if (c === sel) c.rotation.set(Math.sin(t * 1.4) * 0.05, Math.sin(t * 1.1) * 0.08 - 0.12, 0); else c.rotation.set(0, 0, 0);
+      c.position.copy(u.home).addScaledVector(u.nrm, u.lift);
+      c.quaternion.copy(u.qHome);
+      if (c === sel) c.quaternion.multiply(tmpQ.setFromEuler(new THREE.Euler(Math.sin(t * 1.4) * 0.05, Math.sin(t * 1.1) * 0.08 - 0.12, 0)));
       c.visible = true;
     }
     if (u.todayMat) u.todayMat.color.setRGB(1, .79, .29).multiplyScalar(1.6 + Math.sin(t * 3) * 0.9);
@@ -840,7 +1057,9 @@ function frame() {
   }
 
   // 서치라이트: 앞 달을 리사주 곡선으로 훑는다
-  const dim = mode === 'day' ? 0.45 : mode === 'overview' ? 0.7 : 1;
+  // 한눈에 보기에서는 서치라이트가 판 위에 흰 반사 덩어리를 만들어 거의 끈다
+  dimS += ((mode === 'day' ? 0.45 : mode === 'overview' ? 0.08 : 1) - dimS) * Math.min(1, raw * 3);
+  const dim = dimS;
   lights.forEach((l, i) => {
     const a = t * (0.33 + i * 0.07) + l.ph;
     l.tg.position.set(Math.sin(a) * 3.8, BLOCK.cy + Math.sin(a * 1.37 + i) * 3.6, R);
@@ -860,7 +1079,7 @@ function frame() {
 
   // 카메라 날아가기
   if (fly.on) {
-    fly.t += dt / fly.dur; const e = easeIO(Math.min(1, fly.t)), g = goalFor();
+    fly.t += Math.min(raw, 0.25) / fly.dur; const e = easeIO(Math.min(1, fly.t)), g = goalFor();
     camera.position.lerpVectors(fly.p0, g.pos, e); controls.target.lerpVectors(fly.q0, g.target, e);
     if (fly.t >= 1) fly.on = false;
   }
@@ -878,8 +1097,8 @@ function frame() {
 // ───────────────────────── 시작 ─────────────────────────
 (async () => {
   await Promise.race([Promise.all(['500', '700', '900'].map((w) => document.fonts.load(`${w} 40px "Noto Sans KR"`, '가나다월일'))), new Promise((r) => setTimeout(r, 4000))]);
-  FONT = await new FontLoader().loadAsync('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/fonts/helvetiker_bold.typeface.json');
-  for (let d = 1; d <= 31; d++) { const g = textGeo(String(d), 0.4, 0.1); g.center(); g.translate(0, 0, 0.05); DIG[d] = g; }
+  FONT_KR = new FontLoader().parse(KR_FONT_JSON);
+  for (let d = 1; d <= 31; d++) { const g = krGeo(String(d), 0.42, 0.1); g.translate(0, 0, 0.02); DIG[d] = g; }
   const t0 = performance.now();
   for (let i = 0; i < 12; i++) buildMonth(i);
   for (const tile of tiles) (monthTiles[tile.userData.cell.userData.mi] ||= []).push(tile);
