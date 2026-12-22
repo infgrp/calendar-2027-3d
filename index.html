@@ -1003,12 +1003,13 @@ function evFace(w, h, ev, small) {   // 일정 블록 앞면 글씨 (짙은 갈�
     g.textAlign = 'left'; g.textBaseline = 'top';
     const pad = Math.min(14, W * .08);
     if (small) {
-      g.textBaseline = 'middle'; g.font = '800 46px "Noto Sans KR"'; g.fillStyle = '#3a2116';
-      g.fillText(ellipsis(g, (ev.time ? ev.time + ' ' : '') + ev.title, W - pad * 2), pad, H / 2 + 1); return;
+      g.textBaseline = 'middle'; g.font = `800 ${Math.round(Math.min(62, H * 0.7))}px "Noto Sans KR"`; g.fillStyle = '#3a2116';
+      const both = (ev.time ? ev.time + ' ' : '') + ev.title;   // 시각까지 다 안 들어가면 제목만 (시각은 왼쪽 눈금으로 보인다)
+      g.fillText(ellipsis(g, g.measureText(both).width <= W - pad * 2 ? both : ev.title, W - pad * 2), pad, H / 2 + 1); return;
     }
-    g.font = '900 46px "Noto Sans KR"'; g.fillStyle = '#3a2116';
+    g.font = '900 62px "Noto Sans KR"'; g.fillStyle = '#3a2116';
     g.fillText(ellipsis(g, ev.title, W - pad * 2), pad, pad);
-    if (H > 120) { g.font = '600 34px "Noto Sans KR"'; g.fillStyle = '#7a5440'; g.fillText(ellipsis(g, ev.span, W - pad * 2), pad, pad + 58); }
+    if (H > 128) { g.font = '700 42px "Noto Sans KR"'; g.fillStyle = '#7a5440'; g.fillText(ellipsis(g, ev.span, W - pad * 2), pad, pad + 72); }
   }, { dim: 1 });
 }
 function buildWeek(animate = true) {
@@ -1074,7 +1075,7 @@ function buildWeek(animate = true) {
     // 하루 종일 일정: 위쪽 칸에 알약 모양으로
     const allN = Math.min(2, day.all.length);
     day.all.slice(0, allN).forEach((ev, i) => {
-      const w = WK.cw - 0.12, h = 0.3, y = WK.allY + (allN === 1 ? 0 : 0.16 - i * 0.33);
+      const w = WK.cw - 0.12, h = 0.36, y = WK.allY + (allN === 1 ? 0 : 0.19 - i * 0.39);
       const blk = new THREE.Group(); blk.position.set(0, y, 0.1);
       const body = new THREE.Mesh(new RoundedBoxGeometry(w, h, 0.18, 2, 0.07), evMat(catOf(ev.cat).color)); blk.add(body);
       const face = evFace(w - 0.06, h, ev, true); face.position.z = 0.092; blk.add(face);
@@ -1096,7 +1097,7 @@ function buildWeek(animate = true) {
     }
     if (group.length) flush();
     T.forEach((x, i) => {
-      const full = WK.cw - 0.12, w = full / x.n - (x.n > 1 ? 0.04 : 0), h = Math.max(0.4, (x.e - x.s) / 60 * HY - 0.05);
+      const full = WK.cw - 0.12, w = full / x.n - (x.n > 1 ? 0.04 : 0), h = Math.max(0.42, (x.e - x.s) / 60 * HY - 0.05);
       const bx = -full / 2 + full / x.n * (x.lane + 0.5), by = yOf(x.s) - h / 2 - 0.025;
       const ev = x.ev, endT = `${pad(Math.floor(x.e / 60) % 24)}:${pad(x.e % 60)}`;
       const blk = new THREE.Group(); blk.position.set(bx, by, 0.05);
