@@ -912,7 +912,7 @@ $('#impFile').onchange = async (e) => {
 // 백엔드 없이 브라우저가 Google Identity Services 토큰으로 Calendar API 를 직접 부른다.
 // GCID 는 공개되는 OAuth 웹 클라이언트 ID 이다 (비밀값 아님). 승인된 출처: https://infgrp.github.io
 const GCID = Q.get('gcid') || '1044847486245-3dkc7bohr908743abf18go3tpda6o80u.apps.googleusercontent.com';
-const G_SCOPE = 'https://www.googleapis.com/auth/calendar.events';
+const G_SCOPE = 'https://www.googleapis.com/auth/calendar.events.owned';
 const G_API = 'https://www.googleapis.com/calendar/v3/calendars/primary/events';
 let gClient = null, gWait = null, gBusy = false, gLast = 0, gSeq = 0, gisP = null;
 const loadGIS = () => gisP ||= new Promise((res, rej) => {
