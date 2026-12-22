@@ -134,7 +134,7 @@
   <div class="tools glass">
     <button id="btnAdd" class="add" title="일정 추가 (N)">＋ 일정</button>
     <button id="btnAll" title="열두 달 한눈에 (O)">🗓 <span class="wide">한눈에</span></button>
-    <button id="btnWeek" title="요일별 한 주 보기 (W)">▥ <span class="wide">주간</span></button>
+    <button id="btnWeek" title="요일별 한 주 보기 (W)"><span id="wkIco">▥</span> <span class="wide" id="wkLbl">주간</span></button>
     <button id="btnSpark" class="on" title="반짝임 켜기/끄기">✨</button>
     <button id="btnExp" title="일정 내보내기 (JSON 파일)">⬇ <span class="wide">내보내기</span></button>
     <button id="btnImp" title="일정 가져오기 (JSON 파일)">⬆ <span class="wide">가져오기</span></button>
@@ -665,7 +665,10 @@ function setOverview(on) {
 function updateUI() {
   if (mode === 'week' && wkStart) { const L = weekLabel(); $('#mKo').textContent = L.ko; $('#mEn').textContent = L.en; }
   else { $('#mKo').textContent = `${cur + 1}월`; $('#mEn').textContent = MONTH_EN[cur]; }
-  $('#btnWeek').classList.toggle('on', mode === 'week');
+  // 전환 단추는 '지금 갈 수 있는 화면'을 적는다: 주간 화면에서는 월간으로
+  const inWk = mode === 'week';
+  $('#wkIco').textContent = inWk ? '▦' : '▥'; $('#wkLbl').textContent = inWk ? '월간' : '주간';
+  $('#btnWeek').title = inWk ? '한 달 보기로 돌아가기 (W)' : '요일별 한 주 보기 (W)';
   [...$('#chips').children].forEach((b, i) => b.classList.toggle('on', i === cur));
   $('#btnAll').classList.toggle('on', mode === 'overview');
   months.forEach((mg, i) => { mg.userData.neon.opacity = i === cur || mode === 'overview' ? 0.95 : 0.55; });
