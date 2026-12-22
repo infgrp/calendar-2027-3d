@@ -8,40 +8,40 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-  :root { --ink:#f1e8d6; --dim:#b9b2c9; --gold:#ffc94a; --glass:rgba(16,20,44,.62); --line:rgba(255,255,255,.14); }
+  :root { --ink:#1d2747; --dim:#5d6a8a; --gold:#e0a100; --acc:#3a8dff; --glass:rgba(255,255,255,.42); --line:rgba(255,255,255,.75); }
   * { box-sizing: border-box; }
-  html, body { margin:0; height:100%; overflow:hidden; background:#05060f; color:var(--ink);
+  html, body { margin:0; height:100%; overflow:hidden; background:#dfeaff; color:var(--ink);
     font-family:"Noto Sans KR", system-ui, sans-serif; -webkit-tap-highlight-color:transparent; }
   canvas { display:block; touch-action:none; }
   button { font:inherit; color:inherit; cursor:pointer; }
   .glass { background:var(--glass); border:1px solid var(--line); backdrop-filter:blur(14px) saturate(1.3);
-    -webkit-backdrop-filter:blur(14px) saturate(1.3); border-radius:16px; box-shadow:0 10px 40px rgba(0,0,0,.35); }
+    -webkit-backdrop-filter:blur(14px) saturate(1.3); border-radius:16px; box-shadow:0 8px 32px rgba(60,90,160,.18), inset 0 1px 0 rgba(255,255,255,.8); }
 
   #top { position:fixed; top:12px; left:12px; right:12px; display:flex; align-items:center; gap:12px; pointer-events:none; z-index:5; }
   #top > * { pointer-events:auto; }
   .brand { padding:8px 14px; font-weight:700; letter-spacing:.02em; white-space:nowrap; }
-  .brand b { color:var(--gold); font-weight:900; margin-right:4px; }
+  .brand b { color:var(--acc); font-weight:900; margin-right:4px; }
   .brand small { color:var(--dim); font-weight:500; margin-left:8px; }
   #nav { display:flex; align-items:center; gap:4px; padding:4px; margin:0 auto; }
   #nav button { background:none; border:0; width:40px; height:40px; border-radius:12px; font-size:16px; }
-  #nav button:hover { background:rgba(255,255,255,.08); }
+  #nav button:hover { background:rgba(255,255,255,.55); }
   #mName { min-width:132px; text-align:center; line-height:1.1; }
   #mKo { font-size:20px; font-weight:900; }
   #mEn { display:block; font-size:10px; letter-spacing:.32em; color:var(--dim); }
   .tools { display:flex; gap:6px; padding:4px; }
   .tools button { background:none; border:0; height:40px; padding:0 12px; border-radius:12px; white-space:nowrap; }
-  .tools button:hover, .tools button.on { background:rgba(255,255,255,.1); }
-  .tools button.add { background:linear-gradient(180deg,#ffd978,#e0a630); color:#2a1a00; font-weight:900; }
+  .tools button:hover, .tools button.on { background:rgba(255,255,255,.6); }
+  .tools button.add { background:linear-gradient(180deg,#6ec3ff,#3a8dff); color:#fff; font-weight:900; }
   .tools button.add:hover { filter:brightness(1.08); }
 
   #chips { position:fixed; left:50%; bottom:14px; transform:translateX(-50%); display:flex; gap:4px; padding:5px; z-index:5; max-width:calc(100vw - 24px); overflow-x:auto; scrollbar-width:none; }
   #chips button { flex:0 0 auto; width:42px; height:34px; border:0; border-radius:10px; background:none; font-weight:700; color:var(--dim); }
-  #chips button.on { background:linear-gradient(180deg,#ffd978,#e0a630); color:#2a1a00; }
-  #chips button:hover:not(.on) { background:rgba(255,255,255,.08); color:var(--ink); }
+  #chips button.on { background:linear-gradient(180deg,#6ec3ff,#3a8dff); color:#fff; }
+  #chips button:hover:not(.on) { background:rgba(255,255,255,.55); color:var(--ink); }
 
   #hint { position:fixed; left:50%; bottom:62px; transform:translateX(-50%); font-size:12.5px; color:var(--dim); padding:6px 12px; white-space:nowrap; z-index:4; transition:opacity .6s; }
   #tip { position:fixed; pointer-events:none; padding:8px 12px; font-size:13px; line-height:1.5; z-index:6; opacity:0; transition:opacity .15s; max-width:260px; }
-  #tip b { font-size:14px; } #tip .h { color:#ff8a96; } #tip .e { color:var(--dim); }
+  #tip b { font-size:14px; } #tip .h { color:#d2334d; } #tip .e { color:var(--dim); }
 
   #panel { position:fixed; top:72px; right:12px; bottom:12px; width:350px; display:flex; flex-direction:column; z-index:5;
     transform:translateX(calc(100% + 24px)); transition:transform .45s cubic-bezier(.2,.8,.2,1); }
@@ -49,35 +49,35 @@
   #panel header { display:flex; align-items:flex-start; justify-content:space-between; padding:16px 16px 8px; }
   #pDate { margin:0; font-size:22px; font-weight:900; }
   #pSub { color:var(--dim); font-size:13px; margin-top:2px; }
-  #pClose { background:rgba(255,255,255,.08); border:0; width:34px; height:34px; border-radius:10px; }
+  #pClose { background:rgba(255,255,255,.55); border:0; width:34px; height:34px; border-radius:10px; }
   #pHol { margin:0 16px; }
   #pHol:empty { display:none; }
   .badge { display:inline-block; padding:3px 10px; border-radius:99px; font-size:12.5px; font-weight:700; margin:0 6px 6px 0; }
-  .badge.red { background:rgba(255,107,107,.18); color:#ff9aa5; border:1px solid rgba(255,107,107,.35); }
-  .badge.sil { background:rgba(200,210,230,.12); color:#d5dcea; border:1px solid rgba(200,210,230,.3); }
+  .badge.red { background:rgba(255,90,110,.14); color:#d2334d; border:1px solid rgba(255,90,110,.4); }
+  .badge.sil { background:rgba(120,135,170,.12); color:#4f5d80; border:1px solid rgba(120,135,170,.35); }
   #pList { list-style:none; margin:6px 0 0; padding:0 10px; overflow-y:auto; flex:1; min-height:60px; }
   #pList li { display:flex; gap:10px; align-items:flex-start; padding:10px 8px; border-radius:12px; }
-  #pList li:hover { background:rgba(255,255,255,.05); }
-  #pList li.editing { background:rgba(255,201,74,.12); }
-  #pList .dot { flex:0 0 12px; height:12px; border-radius:4px; margin-top:5px; transform:rotate(45deg); box-shadow:0 0 10px currentColor; }
+  #pList li:hover { background:rgba(255,255,255,.4); }
+  #pList li.editing { background:rgba(58,141,255,.14); }
+  #pList .dot { flex:0 0 12px; height:12px; border-radius:4px; margin-top:5px; transform:rotate(45deg); }
   #pList .txt { flex:1; min-width:0; }
   #pList .t1 { font-weight:700; word-break:break-all; }
   #pList .t2 { font-size:12.5px; color:var(--dim); white-space:pre-wrap; word-break:break-all; }
   #pList .act button { background:none; border:0; padding:4px 6px; border-radius:8px; color:var(--dim); }
-  #pList .act button:hover { background:rgba(255,255,255,.1); color:var(--ink); }
+  #pList .act button:hover { background:rgba(255,255,255,.6); color:var(--ink); }
   #pList .empty { color:var(--dim); font-size:13.5px; justify-content:center; }
-  #pForm { border-top:1px solid var(--line); padding:12px 14px 14px; display:grid; gap:8px; }
+  #pForm { border-top:1px solid rgba(120,140,190,.25); padding:12px 14px 14px; display:grid; gap:8px; }
   #pForm .row { display:flex; gap:8px; }
-  #pForm input, #pForm select, #pForm textarea { width:100%; background:rgba(0,0,0,.28); border:1px solid var(--line); color:var(--ink);
-    border-radius:10px; padding:9px 11px; font:inherit; font-size:14px; outline:none; resize:none; color-scheme:dark; }
-  #pForm input:focus, #pForm select:focus, #pForm textarea:focus { border-color:rgba(255,201,74,.6); }
+  #pForm input, #pForm select, #pForm textarea { width:100%; background:rgba(255,255,255,.6); border:1px solid rgba(120,140,190,.3); color:var(--ink);
+    border-radius:10px; padding:9px 11px; font:inherit; font-size:14px; outline:none; resize:none; color-scheme:light; }
+  #pForm input:focus, #pForm select:focus, #pForm textarea:focus { border-color:rgba(58,141,255,.7); }
   #pForm .row > input[type=time] { flex:0 0 128px; }
-  #fSubmit { flex:1; border:0; border-radius:10px; padding:10px; font-weight:900; color:#2a1a00; background:linear-gradient(180deg,#ffd978,#e0a630); }
-  #fCancel { border:1px solid var(--line); background:none; border-radius:10px; padding:10px 14px; }
+  #fSubmit { flex:1; border:0; border-radius:10px; padding:10px; font-weight:900; color:#fff; background:linear-gradient(180deg,#6ec3ff,#3a8dff); }
+  #fCancel { border:1px solid rgba(120,140,190,.35); background:none; border-radius:10px; padding:10px 14px; }
   .cats { display:flex; flex-wrap:wrap; gap:6px; }
-  .cats label { display:flex; align-items:center; gap:5px; font-size:12.5px; padding:4px 9px; border-radius:99px; border:1px solid var(--line); cursor:pointer; color:var(--dim); }
+  .cats label { display:flex; align-items:center; gap:5px; font-size:12.5px; padding:4px 9px; border-radius:99px; border:1px solid rgba(120,140,190,.3); cursor:pointer; color:var(--dim); }
   .cats input { display:none; }
-  .cats label:has(input:checked) { color:var(--ink); border-color:currentColor; background:rgba(255,255,255,.06); }
+  .cats label:has(input:checked) { color:var(--ink); border-color:currentColor; background:rgba(255,255,255,.6); }
   .cats i { width:9px; height:9px; border-radius:3px; transform:rotate(45deg); }
 
   .gmark { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:6px; font-size:13px; font-weight:900; color:#0b1430;
@@ -88,14 +88,15 @@
   #gMenu { position:fixed; top:66px; right:14px; z-index:9; display:grid; padding:6px; gap:2px; min-width:220px; }
   #gMenu[hidden] { display:none; }
   #gMenu button { background:none; border:0; text-align:left; padding:9px 12px; border-radius:10px; font-size:14px; }
-  #gMenu button:hover { background:rgba(255,255,255,.1); }
+  #gMenu button:hover { background:rgba(255,255,255,.6); }
   .gchk { display:flex; align-items:center; gap:7px; font-size:13px; color:var(--dim); cursor:pointer; }
   .gchk input { width:auto !important; accent-color:#4285f4; }
-  .gtag { display:inline-block; margin-left:6px; padding:0 6px; border-radius:6px; font-size:11px; font-weight:700; color:#cfe0ff; background:rgba(66,133,244,.28); vertical-align:2px; }
+  .gchk[hidden] { display:none; }
+  .gtag { display:inline-block; margin-left:6px; padding:0 6px; border-radius:6px; font-size:11px; font-weight:700; color:#1a56c7; background:rgba(66,133,244,.16); vertical-align:2px; }
   #fSubmit:disabled { filter:grayscale(.6); opacity:.7; }
 
-  #loading { position:fixed; inset:0; display:grid; place-items:center; background:#05060f; z-index:20; font-size:15px; color:var(--dim); transition:opacity .8s; }
-  #loading b { display:block; font-size:42px; color:var(--gold); font-weight:900; letter-spacing:.06em; text-align:center; }
+  #loading { position:fixed; inset:0; display:grid; place-items:center; background:linear-gradient(180deg,#a9d4ff,#e8f1ff); z-index:20; font-size:15px; color:var(--dim); transition:opacity .8s; }
+  #loading b { display:block; font-size:42px; color:var(--acc); font-weight:900; letter-spacing:.06em; text-align:center; }
   #toast { position:fixed; left:50%; top:76px; transform:translateX(-50%); padding:9px 16px; font-size:13.5px; z-index:8; opacity:0; transition:opacity .3s; pointer-events:none; }
 
   @media (max-width: 760px) {
@@ -177,7 +178,6 @@ import { FontLoader } from 'three/addons/loaders/FontLoader.js';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 // ───────────────────────── 자료 ─────────────────────────
@@ -203,12 +203,12 @@ const MEMORIAL = { '2027-05-08': '어버이날', '2027-05-15': '스승의 날', 
 const shortHol = (s) => s.startsWith('대체') ? '대체공휴일' : s.replace('설날 연휴', '설 연휴');
 
 const CATS = [
-  { id: 'work', name: '업무', color: '#7cc4ff' },
-  { id: 'class', name: '수업', color: '#66e09a' },
-  { id: 'me', name: '개인', color: '#ff70b0' },
-  { id: 'trip', name: '여행', color: '#ffc94a' },
-  { id: 'imp', name: '중요', color: '#ff6b6b' },
-  { id: 'etc', name: '기타', color: '#b48cff' },
+  { id: 'work', name: '업무', color: '#2f8cff' },
+  { id: 'class', name: '수업', color: '#17a86a' },
+  { id: 'me', name: '개인', color: '#f0458f' },
+  { id: 'trip', name: '여행', color: '#e59a00' },
+  { id: 'imp', name: '중요', color: '#ef3b4b' },
+  { id: 'etc', name: '기타', color: '#8455f0' },
 ];
 const catOf = (id) => CATS.find((c) => c.id === id) || CATS[5];
 
@@ -246,14 +246,14 @@ if (TODAY.y < YEAR) {
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(+Q.get("pr") || Math.min(2, Math.max(devicePixelRatio, 1.5)));
 renderer.setSize(innerWidth, innerHeight);
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.0;
 document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.62;
+scene.environmentIntensity = 0.9;
 
 const FOV = 40;
 const camera = new THREE.PerspectiveCamera(FOV, innerWidth / innerHeight, 0.1, 1200);
@@ -263,13 +263,11 @@ controls.minDistance = 2.5; controls.maxDistance = 140; controls.maxPolarAngle =
 
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth * renderer.getPixelRatio(), innerHeight * renderer.getPixelRatio(), { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.4, 0.45, 1.0);
-composer.addPass(bloom);
 composer.addPass(new OutputPass());
 composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight);
 
-scene.add(new THREE.HemisphereLight(0xa8b8ff, 0x1c1030, 0.55));
-const key = new THREE.DirectionalLight(0xfff1dc, 1.1);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb8c8ec, 1.1));
+const key = new THREE.DirectionalLight(0xffffff, 1.5);
 key.position.set(-10, 16, 40); scene.add(key);
 
 // 하늘: 남보라 그러데이션 + 반짝이는 별
@@ -279,11 +277,12 @@ key.position.set(-10, 16, 40); scene.add(key);
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
     fragmentShader: `varying vec3 vP;
       void main(){ float y = vP.y;
-        vec3 top = vec3(.012,.028,.07), mid = vec3(.045,.075,.13), low = vec3(.008,.012,.028);
-        vec3 c = y > 0. ? mix(mid, top, smoothstep(0., .55, y)) : mix(mid, low, smoothstep(0., .25, -y));
-        c += vec3(.16,.28,.45) * exp(-abs(y - .04) * 22.) * .3;
-        float a = sin(vP.x * 5. + vP.z * 3.) * .5 + .5;
-        c += vec3(.05,.35,.30) * smoothstep(.25,.0,abs(y - .32 - .06 * a)) * .16;
+        vec3 top = vec3(.30,.58,.98), mid = vec3(.80,.88,1.), low = vec3(.60,.70,.90);
+        vec3 c = y > 0. ? mix(mid, top, smoothstep(0., .6, y)) : mix(mid, low, smoothstep(0., .2, -y));
+        // 글래스모피즘 뒤 배경의 커다란 빛 방울 (라벤더 · 분홍 · 민트)
+        c = mix(c, vec3(.58,.46,1.), smoothstep(.62, 0., distance(vP, normalize(vec3(-.62,.30,-.72)))) * .55);
+        c = mix(c, vec3(1.,.55,.72), smoothstep(.55, 0., distance(vP, normalize(vec3(.66,.12,-.74)))) * .5);
+        c = mix(c, vec3(.50,.90,.80), smoothstep(.5, 0., distance(vP, normalize(vec3(.12,.62,-.78)))) * .45);
         gl_FragColor = vec4(c, 1.); }`,
   }));
   scene.add(sky);
@@ -309,7 +308,7 @@ const starMat = new THREE.ShaderMaterial({
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('aS', new THREE.BufferAttribute(s, 1));
   g.setAttribute('aP', new THREE.BufferAttribute(p, 1));
-  scene.add(new THREE.Points(g, starMat));
+  // 밝은 하늘에서는 별을 그리지 않는다
 }
 // 은은히 빛나는 모눈 바닥
 const floorMat = new THREE.ShaderMaterial({
@@ -319,8 +318,7 @@ const floorMat = new THREE.ShaderMaterial({
     void main(){ vec2 g = abs(fract(vW / 3.) - .5); float l = smoothstep(.035, .0, min(g.x, g.y));
       float r = length(vW); float fade = smoothstep(150., 20., r);
       float ring = smoothstep(1.2, 0., abs(r - 27. - sin(uT * .6) * .4)) * .5;
-      vec3 c = vec3(.45,.6,1.) * l * .12 + vec3(.7,.85,1.) * ring * .18;
-      gl_FragColor = vec4(c * fade, (l * .5 + ring) * fade); }`,
+      gl_FragColor = vec4(vec3(1.), (l * .45 + ring * .5) * fade); }`,
 });
 { const f = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), floorMat); f.rotation.x = -Math.PI / 2; f.position.y = -6.5; scene.add(f); }
 
@@ -328,17 +326,22 @@ const floorMat = new THREE.ShaderMaterial({
 const phys = (o) => new THREE.MeshPhysicalMaterial(Object.assign({ clearcoat: 1, clearcoatRoughness: 0.15 }, o));
 const glass = (hex, o = {}) => new THREE.MeshPhysicalMaterial(Object.assign({ color: hex, metalness: 0, roughness: 0.16, transmission: 1, thickness: 0.35, ior: 1.42,
   clearcoat: 1, clearcoatRoughness: 0.2, attenuationColor: new THREE.Color(hex), attenuationDistance: 1.4 }, o));
+// 글래스모피즘: 젖빛 유리판(뒤 배경이 흐리게 비침) 위에 하얀 유리 주사위, 글자는 번짐 없는 짙은 무광
+const cube = (hex) => new THREE.MeshPhysicalMaterial({ color: hex, metalness: 0, roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.22, sheen: 0.4, sheenColor: new THREE.Color('#ffffff'), sheenRoughness: 0.5 });
+const ink = (hex) => new THREE.MeshStandardMaterial({ color: hex, metalness: 0, roughness: 0.55 });
 const MAT = {
-  tile: glass('#e8efff'),
-  tileRed: glass('#ffd3dc'),
-  tileBlue: glass('#d2e5ff'),
-  tileToday: glass('#ffe6a6'),
-  digit: phys({ color: '#dfe6f2', metalness: 0.12, roughness: 0.34, iridescence: 0.3 }),
-  digitRed: phys({ color: '#f2879a', metalness: 0.12, roughness: 0.34 }),
-  digitBlue: phys({ color: '#7fb6f2', metalness: 0.12, roughness: 0.34 }),
-  gold: phys({ color: '#e9c477', metalness: 0.55, roughness: 0.32 }),
-  plate: new THREE.MeshPhysicalMaterial({ color: '#a9c2ff', metalness: 0, roughness: 0.6, transparent: true, opacity: 0.1, clearcoat: 0, specularIntensity: 0.08, depthWrite: false }),
-  title: phys({ color: '#e3c27e', metalness: 0.35, roughness: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.2 }),
+  tile: cube('#f3f6ff'),
+  tileRed: cube('#ffeef2'),
+  tileBlue: cube('#eaf2ff'),
+  tileToday: cube('#fff1c4'),
+  // 글자 앞면은 짙게, 옆면은 연하게 → 옆면이 앞 글자를 번지게 보이게 하지 않는다
+  digit: [ink('#1f2b52'), ink('#c9d3ee')],
+  digitRed: [ink('#dc3653'), ink('#ffd0d9')],
+  digitBlue: [ink('#2466d8'), ink('#cfe0ff')],
+  gold: [ink('#a86f00'), ink('#ffe3a0')],
+  plate: new THREE.MeshPhysicalMaterial({ color: '#ffffff', metalness: 0, roughness: 0.5, transmission: 1, thickness: 0.4, ior: 1.25, specularIntensity: 0.25,
+    attenuationColor: new THREE.Color('#e4eeff'), attenuationDistance: 2.5 }),
+  title: [ink('#22306a'), ink('#b9c6ea')],
 };
 const GEM_GEO = {
   work: new THREE.OctahedronGeometry(1),
@@ -349,8 +352,9 @@ const GEM_GEO = {
     const g = new THREE.ExtrudeGeometry(s, { depth: .45, bevelEnabled: true, bevelThickness: .12, bevelSize: .08, bevelSegments: 2 }); g.center(); return g; })(),
   etc: new THREE.TorusGeometry(.75, .32, 12, 28),
 };
-const GEM_MAT = Object.fromEntries(CATS.map((c) => [c.id, phys({ color: c.color, metalness: .25, roughness: .06, iridescence: .7, iridescenceIOR: 1.6, emissive: c.color, emissiveIntensity: .55 })]));
-const tileGeo = new RoundedBoxGeometry(0.98, 0.98, 0.32, 4, 0.09);
+const GEM_MAT = Object.fromEntries(CATS.map((c) => [c.id, phys({ color: c.color, metalness: .25, roughness: .06, iridescence: .7, iridescenceIOR: 1.6, emissive: c.color, emissiveIntensity: .18 })]));
+const TD = 0.78;   // 날짜 주사위 두께 (정육면체에 가깝게)
+const tileGeo = new RoundedBoxGeometry(0.94, 0.94, TD, 4, 0.1);
 const S = 1.14, Y0 = 2.5 * S, R = 27, STEP = Math.PI * 2 / 12;
 const BLOCK = { w: 9.0, h: 10.4, cy: 1.35 };
 
@@ -385,10 +389,10 @@ const KR_FONT_JSON = {"glyphs":{"0":{"ha":590,"x_min":0,"x_max":590,"o":"m 295 -
 
 const DIG = [];
 
-// 가운데가 볼록한 구면(반지름 RS). 판·타일·글자가 모두 이 면을 따라 놓인다
-const RS = 19;
-const surfZ = (x, y) => Math.sqrt(Math.max(0, RS * RS - x * x - (y - BLOCK.cy) ** 2)) - RS;
-const surfN = (x, y) => new THREE.Vector3(x, y - BLOCK.cy, surfZ(x, y) + RS).normalize();
+// 좌우로 휜 원통면(반지름 RS, 가운데가 앞으로 볼록). 판·타일·글자가 모두 이 면을 따라 놓인다
+const RS = 9.5;
+const surfZ = (x, y) => Math.sqrt(Math.max(0, RS * RS - x * x)) - RS;
+const surfN = (x, y) => new THREE.Vector3(x, 0, surfZ(x, y) + RS).normalize();
 const Z_AXIS = new THREE.Vector3(0, 0, 1);
 function onSurf(obj, x, y, dz = 0) {
   const n = surfN(x, y);
@@ -397,7 +401,7 @@ function onSurf(obj, x, y, dz = 0) {
   return obj;
 }
 function krGeo(str, size, depth, align = 'center') {
-  const g = new TextGeometry(str, { font: FONT_KR, size, depth, curveSegments: 10, bevelEnabled: true, bevelThickness: depth * 0.2, bevelSize: size * 0.02, bevelSegments: 3 });
+  const g = new TextGeometry(str, { font: FONT_KR, size, depth, curveSegments: 12, bevelEnabled: false });
   g.computeBoundingBox(); const bb = g.boundingBox;
   g.translate(align === 'center' ? -(bb.min.x + bb.max.x) / 2 : -bb.min.x, -(bb.min.y + bb.max.y) / 2, 0);
   return g;
@@ -410,30 +414,30 @@ function buildMonth(mi) {
   // 볼록한 유리판
   const pg = new THREE.PlaneGeometry(BLOCK.w, BLOCK.h, 60, 70); pg.translate(0, BLOCK.cy, 0);
   const pp = pg.attributes.position;
-  for (let i = 0; i < pp.count; i++) pp.setZ(i, surfZ(pp.getX(i), pp.getY(i)) - 0.34);
+  for (let i = 0; i < pp.count; i++) pp.setZ(i, surfZ(pp.getX(i), pp.getY(i)) - 0.5);
   pg.computeVertexNormals();
   mg.add(new THREE.Mesh(pg, MAT.plate));
   // 가는 테두리 (곡면을 따라)
   const hue = ((mi / 12) * 0.85 + 0.58) % 1, neon = new THREE.Color().setHSL(hue, 0.6, 0.7);
-  const nm = new THREE.MeshBasicMaterial({ color: neon.clone().multiplyScalar(0.6), transparent: true, opacity: 0.55 });
+  const nm = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, toneMapped: false });
   const hw = BLOCK.w / 2, y1 = BLOCK.cy - BLOCK.h / 2, y2 = BLOCK.cy + BLOCK.h / 2, pts = [];
-  const edge = (xa, ya, xb, yb, n) => { for (let i = 0; i < n; i++) { const x = xa + (xb - xa) * i / n, y = ya + (yb - ya) * i / n; pts.push(new THREE.Vector3(x, y, surfZ(x, y) - 0.3)); } };
+  const edge = (xa, ya, xb, yb, n) => { for (let i = 0; i < n; i++) { const x = xa + (xb - xa) * i / n, y = ya + (yb - ya) * i / n; pts.push(new THREE.Vector3(x, y, surfZ(x, y) - 0.46)); } };
   edge(-hw, y1, hw, y1, 40); edge(hw, y1, hw, y2, 46); edge(hw, y2, -hw, y2, 40); edge(-hw, y2, -hw, y1, 46);
   mg.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.1), 360, 0.022, 6, true), nm));
-  mg.userData.neon = nm; mg.userData.neonBase = neon.clone();
+  mg.userData.neon = nm; mg.userData.neonBase = new THREE.Color('#ffffff');
 
   // 제목: 입체 한글 "N월" + 영문·연도 작은 글씨
-  mg.add(onSurf(new THREE.Mesh(krGeo(`${mi + 1}월`, 0.92, 0.24), MAT.title), 0, 5.2, 0));
-  const sub = canvasPlane(1024, 96, 4.2, (g, w, h) => {
-    g.font = '500 46px "Noto Sans KR"'; g.fillStyle = '#c8d3e8'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  mg.add(onSurf(new THREE.Mesh(krGeo(`${mi + 1}월`, 0.92, 0.14), MAT.title), 0, 5.2, -0.1));
+  const sub = canvasPlane(1024, 96, 4.2, (g, w, h) => {  // (밝은 판 위 짙은 글씨)
+    g.font = '700 46px "Noto Sans KR"'; g.fillStyle = '#4a5a8a'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.letterSpacing = '14px'; g.fillText(`${MONTH_EN[mi]} · ${YEAR}`, w / 2, h / 2);
   });
-  mg.add(onSurf(sub, 0, 4.45, 0.02));
+  mg.add(onSurf(sub, 0, 4.5, -0.1));
 
   // 요일: 입체 한글
   for (let c = 0; c < 7; c++) {
-    const m = new THREE.Mesh(krGeo(DOW[c], 0.3, 0.07), c === 0 ? MAT.digitRed : c === 6 ? MAT.digitBlue : MAT.digit);
-    mg.add(onSurf(m, (c - 3) * S, 3.86, -0.02));
+    const m = new THREE.Mesh(krGeo(DOW[c], 0.44, 0.06), c === 0 ? MAT.digitRed : c === 6 ? MAT.digitBlue : MAT.digit);
+    mg.add(onSurf(m, (c - 3) * S, 3.84, -0.1));
   }
 
   // 날짜 타일
@@ -448,29 +452,29 @@ function buildMonth(mi) {
     const tile = new THREE.Mesh(tileGeo, isToday ? MAT.tileToday : red ? MAT.tileRed : blue ? MAT.tileBlue : MAT.tile);
     tile.userData.cell = cell; cell.add(tile); tiles.push(tile);
     const dg = new THREE.Mesh(DIG[d], red ? MAT.digitRed : blue ? MAT.digitBlue : isToday ? MAT.gold : MAT.digit);
-    dg.position.set(0, 0.04, 0.16); cell.add(dg);
+    dg.position.set(0, 0.06, TD / 2); cell.add(dg);
     if (hol || mem) {
       const lab = canvasPlane(256, 64, 0.9, (g, w, h) => {
         fitText(g, hol ? shortHol(hol) : mem, w - 16, 40, 700);
-        g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = hol ? '#ffb3bb' : '#cfd6e6'; g.fillText(hol ? shortHol(hol) : mem, w / 2, h / 2 + 2);
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = hol ? '#d2334d' : '#56648a'; g.fillText(hol ? shortHol(hol) : mem, w / 2, h / 2 + 2);
       });
-      lab.position.set(0, -0.345, 0.165); cell.add(lab);
+      lab.position.set(0, -0.33, TD / 2 + 0.006); cell.add(lab);
     }
     if (isToday) {
-      const fm = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffc94a').multiplyScalar(2.4), toneMapped: false });
+      const fm = new THREE.MeshBasicMaterial({ color: new THREE.Color('#f2a900'), toneMapped: false });
       const fr = new THREE.Group();
       for (const [w, h, x, y] of [[1.08, .05, 0, .54], [1.08, .05, 0, -.54], [.05, 1.08, -.54, 0], [.05, 1.08, .54, 0]]) {
-        const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, .05), fm); b.position.set(x, y, .12); fr.add(b);
+        const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, .05), fm); b.position.set(x, y, TD / 2 - .02); fr.add(b);
       }
       cell.add(fr); cell.userData.todayMat = fm;
     }
     const gems = new THREE.Group(); cell.add(gems);
     Object.assign(cell.userData, { key: k, mi, d, dow: c, home, qHome, nrm, lift: 0, liftGoal: 0, gems, hol, mem });
-    // 처음 장면: 사방에서 날아와 쌓이기
-    const sp = new THREE.Vector3().randomDirection().multiplyScalar(10 + Math.random() * 18);
-    cell.userData.from = home.clone().add(sp);
-    cell.userData.fromQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6));
-    cell.userData.delay = Math.random() * 1.1 + 0.06 * Math.min((mi - startMonth + 12) % 12, (startMonth - mi + 12) % 12);
+    // 달이 나타날 때: 날짜 주사위가 위에서 떨어져 통통 튄다 (위 줄·왼쪽부터 차례로)
+    cell.userData.tilt = new THREE.Quaternion().setFromEuler(new THREE.Euler((Math.random() - .5) * 0.9, (Math.random() - .5) * 0.9, (Math.random() - .5) * 0.6));
+    cell.userData.order = r * 0.09 + c * 0.045 + Math.random() * 0.05;
+    cell.userData.dropT0 = 0.3 + cell.userData.order + 0.12 * Math.min((mi - startMonth + 12) % 12, (startMonth - mi + 12) % 12);
+    if (Q.has('skip')) cell.userData.dropT0 = null;
     mg.add(cell); cells[k] = cell;
     refreshGems(k);
   }
@@ -487,13 +491,13 @@ function refreshGems(k) {
     const ev = list[i];
     const m = new THREE.Mesh(GEM_GEO[ev.cat] || GEM_GEO.etc, GEM_MAT[ev.cat] || GEM_MAT.etc);
     m.scale.setScalar(0.075);
-    m.position.set((i - (n - 1) / 2) * 0.2, 0.355, 0.3);
-    m.userData.ph = Math.random() * 6; m.userData.y0 = 0.355;
+    m.position.set((i - (n - 1) / 2) * 0.2, 0.33, TD / 2 + 0.08);
+    m.userData.ph = Math.random() * 6; m.userData.y0 = 0.33;
     gg.add(m); gemsAll.push(m);
   }
   if (list.length > 4) {
-    const more = canvasPlane(96, 48, 0.24, (g, w, h) => { g.font = '900 34px "Noto Sans KR"'; g.fillStyle = '#ffd978'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('+' + (list.length - 4), w / 2, h / 2 + 2); });
-    more.position.set(0.36, 0.2, 0.2); gg.add(more);
+    const more = canvasPlane(96, 48, 0.24, (g, w, h) => { g.font = '900 34px "Noto Sans KR"'; g.fillStyle = '#2c6fe0'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('+' + (list.length - 4), w / 2, h / 2 + 2); });
+    more.position.set(0.33, 0.2, TD / 2 + 0.01); gg.add(more);
   }
 }
 
@@ -505,32 +509,32 @@ let cardMeshes = [];
 
 function drawCard(g, w, h, { color, top, title, side, ghost }) {
   g.clearRect(0, 0, w, h);
-  rr(g, 6, 6, w - 12, h - 12, 26); g.fillStyle = ghost ? 'rgba(10,16,36,.5)' : 'rgba(8,14,32,.98)'; g.fill();
+  rr(g, 6, 6, w - 12, h - 12, 26); g.fillStyle = ghost ? 'rgba(255,255,255,.6)' : 'rgba(255,255,255,.96)'; g.fill();
   g.lineWidth = 4; g.strokeStyle = color; g.globalAlpha = ghost ? .5 : .9; g.stroke(); g.globalAlpha = 1;
   rr(g, 22, 26, 14, h - 52, 7); g.fillStyle = color; g.fill();
   g.textBaseline = 'alphabetic'; g.textAlign = 'left';
   g.font = '700 40px "Noto Sans KR"'; g.fillStyle = color; g.fillText(top, 60, 76);
-  if (side) { g.font = '500 34px "Noto Sans KR"'; g.fillStyle = '#b9b2c9'; g.textAlign = 'right'; g.fillText(side, w - 40, 74); g.textAlign = 'left'; }
-  g.font = '900 64px "Noto Sans KR"'; g.fillStyle = ghost ? '#b9b2c9' : '#f1e8d6';
+  if (side) { g.font = '500 34px "Noto Sans KR"'; g.fillStyle = '#5d6a8a'; g.textAlign = 'right'; g.fillText(side, w - 40, 74); g.textAlign = 'left'; }
+  g.font = '900 64px "Noto Sans KR"'; g.fillStyle = ghost ? '#7d89a8' : '#1d2747';
   g.fillText(ellipsis(g, title, w - 110), 60, 168);
 }
 function buildCards(k) {
   clearCards();
   const cell = cells[k], mg = months[cell.userData.mi], home = cell.userData.home;
   const items = [];
-  if (cell.userData.hol) items.push({ color: '#ff8d9a', top: '공휴일', title: cell.userData.hol, side: '' });
-  if (cell.userData.mem) items.push({ color: '#cfd6e6', top: '기념일', title: cell.userData.mem, side: '' });
+  if (cell.userData.hol) items.push({ color: '#e0405c', top: '공휴일', title: cell.userData.hol, side: '' });
+  if (cell.userData.mem) items.push({ color: '#7d89a8', top: '기념일', title: cell.userData.mem, side: '' });
   const list = eventsOf(k);
   for (const ev of list.slice(0, 7)) { const c = catOf(ev.cat); items.push({ color: c.color, top: ev.time || '하루 종일', title: ev.title, side: c.name + (ev.g ? ' · 구글' : '') + (ev.note ? ' · 메모' : ''), id: ev.id }); }
-  if (list.length > 7) items.push({ color: '#ffd978', top: '', title: `그 밖에 ${list.length - 7}개 더`, side: '' });
-  if (!list.length) items.push({ color: '#8a84a3', top: '일정 없음', title: innerWidth < 760 ? '아래 창에서 추가해 보세요' : '오른쪽 창에서 추가해 보세요', side: '', ghost: true });
+  if (list.length > 7) items.push({ color: '#2c6fe0', top: '', title: `그 밖에 ${list.length - 7}개 더`, side: '' });
+  if (!list.length) items.push({ color: '#8a96b5', top: '일정 없음', title: innerWidth < 760 ? '아래 창에서 추가해 보세요' : '오른쪽 창에서 추가해 보세요', side: '', ghost: true });
   const n = items.length, gap = 0.78;
   items.forEach((it, i) => {
     const grp = new THREE.Group();
     const body = new THREE.Mesh(cardGeo, cardMat(it.color)); grp.add(body);
-    const face = canvasPlane(1024, 236, 2.9, (g, w, h) => drawCard(g, w, h, it), { dim: 0.9 });
+    const face = canvasPlane(1024, 236, 2.9, (g, w, h) => drawCard(g, w, h, it), { dim: 1 });
     face.position.z = 0.064; grp.add(face);
-    const slot = new THREE.Vector3(home.x + 0.62 + 1.48, home.y + (n - 1) / 2 * gap - i * gap, 1.15);
+    const slot = new THREE.Vector3(home.x + 0.62 + 1.48, home.y + (n - 1) / 2 * gap - i * gap, home.z + 1.25);
     grp.position.copy(home).setZ(0.5); grp.scale.setScalar(0.01);
     Object.assign(grp.userData, { slot, t0: clock.elapsedTime + 0.06 * i, key: k, id: it.id, ph: Math.random() * 6 });
     body.userData.card = grp; face.userData.card = grp;
@@ -569,7 +573,7 @@ function spawnGlint() {
   else pool = monthTiles[cur];
   const tile = pool[(Math.random() * pool.length) | 0]; if (!tile) return;
   const [x, y] = GLINT_SPOTS[(Math.random() * GLINT_SPOTS.length) | 0];
-  tile.userData.cell.localToWorld(sp.position.set(x, y, 0.2 + Math.random() * 0.08));
+  tile.userData.cell.localToWorld(sp.position.set(x, y, TD / 2 + 0.05 + Math.random() * 0.08));
   sp.userData.life = 0; sp.userData.dur = .55 + Math.random() * .5; sp.userData.size = (mode === 'overview' ? .9 : .45) * (.6 + Math.random() * .7);
   sp.material.rotation = Math.random(); sp.visible = true;
   const tint = [[2.4, 2.2, 1.9], [2.6, 1.9, 1.2], [1.8, 2.2, 2.8], [2.6, 1.7, 2.2]][(Math.random() * 4) | 0];
@@ -588,10 +592,10 @@ const coneMat = (hex) => new THREE.ShaderMaterial({
 });
 const coneGeo = new THREE.ConeGeometry(1, 1, 40, 1, true); coneGeo.translate(0, -0.5, 0); coneGeo.rotateX(-Math.PI / 2);
 const lights = [['#ffffff', -8, 0.0], ['#a8d8ff', 0, 2.1], ['#ffe6b8', 8, 4.2]].map(([hex, x, ph]) => {
-  const L = new THREE.SpotLight(hex, 2.6, 0, 0.2, 0.65, 0);
+  const L = new THREE.SpotLight(hex, 1.4, 0, 0.2, 0.65, 0);
   L.position.set(x, 13, R + 9); const tg = new THREE.Object3D(); scene.add(tg); L.target = tg; scene.add(L);
-  const cone = new THREE.Mesh(coneGeo, coneMat(hex)); cone.position.copy(L.position); scene.add(cone);
-  return { L, tg, cone, ph, base: 2.6 };
+  const cone = new THREE.Mesh(coneGeo, coneMat(hex)); cone.visible = false;
+  return { L, tg, cone, ph, base: 1.4 };
 });
 
 // ───────────────────────── 상태 · 카메라 ─────────────────────────
@@ -633,7 +637,9 @@ function flyTo(dur = 1.4) { fly.on = true; fly.t = 0; fly.dur = dur; fly.p0.copy
 controls.addEventListener('start', () => { fly.on = false; });
 
 function goMonth(i) {
+  const prev = cur;
   cur = ((i % 12) + 12) % 12;
+  if (cur !== prev || mode === 'overview') dropMonth(cur, mode === 'overview' ? 0.5 : 0.25);
   let dlt = cur * STEP - ringGoal; dlt = Math.atan2(Math.sin(dlt), Math.cos(dlt)); ringGoal += dlt;
   if (mode === 'day') closeDay(false);
   mode = 'month'; flyTo(1.3); updateUI();
@@ -647,7 +653,7 @@ function updateUI() {
   $('#mKo').textContent = `${cur + 1}월`; $('#mEn').textContent = MONTH_EN[cur];
   [...$('#chips').children].forEach((b, i) => b.classList.toggle('on', i === cur));
   $('#btnAll').classList.toggle('on', mode === 'overview');
-  months.forEach((mg, i) => { mg.userData.neon.color.copy(mg.userData.neonBase).multiplyScalar(i === cur || mode === 'overview' ? 0.6 : 0.3); });
+  months.forEach((mg, i) => { mg.userData.neon.opacity = i === cur || mode === 'overview' ? 0.95 : 0.55; });
 }
 
 // ───────────────────────── 하루 창 ─────────────────────────
@@ -761,7 +767,7 @@ $('#pClose').onclick = () => closeDay();
 $('#fCats').innerHTML = CATS.map((c, i) => `<label style="color:${c.color}"><input type="radio" name="cat" value="${c.id}"${i ? '' : ' checked'}><i style="background:${c.color}"></i><span>${c.name}</span></label>`).join('');
 
 function burst(cell) { for (let i = 0; i < 14; i++) setTimeout(() => { const sp = glints.find((g) => !g.visible); if (!sp) return;
-  cell.localToWorld(sp.position.set((Math.random() - .5) * 1.1, (Math.random() - .5) * 1.1, .3 + Math.random() * .4));
+  cell.localToWorld(sp.position.set((Math.random() - .5) * 1.1, (Math.random() - .5) * 1.1, TD / 2 + .1 + Math.random() * .4));
   Object.assign(sp.userData, { life: 0, dur: .7, size: .7 }); sp.visible = true; sp.material.color.setRGB(2.8, 2.2, 1.2); }, i * 35); }
 let toastT;
 function toast(s) { const t = $('#toast'); t.textContent = s; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => (t.style.opacity = 0), 1600); }
@@ -940,7 +946,7 @@ updG();
 $('#prev').onclick = () => goMonth(cur - 1);
 $('#next').onclick = () => goMonth(cur + 1);
 $('#btnAll').onclick = () => setOverview(mode !== 'overview');
-$('#btnSpark').onclick = (e) => { sparkleOn = !sparkleOn; e.currentTarget.classList.toggle('on', sparkleOn); bloom.strength = sparkleOn ? 0.42 : 0.18; lights.forEach((l) => (l.cone.visible = sparkleOn)); };
+$('#btnSpark').onclick = (e) => { sparkleOn = !sparkleOn; e.currentTarget.classList.toggle('on', sparkleOn); };
 $('#chips').innerHTML = MONTH_EN.map((_, i) => `<button>${i + 1}</button>`).join('');
 [...$('#chips').children].forEach((b, i) => (b.onclick = () => goMonth(i)));
 addEventListener('keydown', (e) => {
@@ -1018,6 +1024,14 @@ function placeMonths() {
   });
 }
 const easeIO = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const DROP_H = 7, DROP_DUR = 0.95;
+const easeOutBounce = (x) => { const n = 7.5625, d = 2.75;
+  if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + .75;
+  if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + .9375; return n * (x -= 2.625 / d) * x + .984375; };
+function dropMonth(mi, wait = 0.15) {   // 그달 날짜들을 다시 위에서 떨어뜨린다
+  const t = clock.elapsedTime;
+  for (const tile of monthTiles[mi] || []) { const u = tile.userData.cell.userData; u.dropT0 = t + wait + u.order; }
+}
 const easeOutBack = (t) => { const c = 1.5; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 const tmpQ = new THREE.Quaternion(), qI = new THREE.Quaternion(), perf = { n: 0, sum: 0 };
 function frame() {
@@ -1035,18 +1049,19 @@ function frame() {
   for (const k in cells) {
     const c = cells[k], u = c.userData;
     u.lift += (u.liftGoal + (c === sel ? 0.55 : 0) - u.lift) * (1 - Math.exp(-dt * 10));
-    if (introT < 3.5) {
-      const p = Math.min(1, Math.max(0, (introT - 0.25 - u.delay) / 1.25)), e = easeOutBack(p);
-      c.position.lerpVectors(u.from, u.home, e).addScaledVector(u.nrm, u.lift);
-      c.quaternion.slerpQuaternions(u.fromQ, u.qHome, Math.min(1, easeIO(p)));
-      c.visible = p > 0;
+    if (u.dropT0 != null) {
+      const p = Math.min(1, Math.max(0, (t - u.dropT0) / DROP_DUR));
+      c.position.copy(u.home).addScaledVector(u.nrm, u.lift); c.position.y += DROP_H * (1 - easeOutBounce(p));
+      c.quaternion.copy(u.qHome).multiply(tmpQ.copy(qI).slerp(u.tilt, Math.max(0, 1 - p * 1.6)));
+      c.visible = t >= u.dropT0;
+      if (p >= 1) u.dropT0 = null;
     } else {
       c.position.copy(u.home).addScaledVector(u.nrm, u.lift);
       c.quaternion.copy(u.qHome);
       if (c === sel) c.quaternion.multiply(tmpQ.setFromEuler(new THREE.Euler(Math.sin(t * 1.4) * 0.05, Math.sin(t * 1.1) * 0.08 - 0.12, 0)));
       c.visible = true;
     }
-    if (u.todayMat) u.todayMat.color.setRGB(1, .79, .29).multiplyScalar(1.6 + Math.sin(t * 3) * 0.9);
+    if (u.todayMat) u.todayMat.color.setRGB(.95, .66, 0).multiplyScalar(0.85 + Math.sin(t * 3) * 0.15);
   }
   for (const g of gemsAll) { g.rotation.y = t * 1.6 + g.userData.ph; g.rotation.x = Math.sin(t + g.userData.ph) * .5; g.position.y = g.userData.y0 + Math.sin(t * 2.2 + g.userData.ph) * 0.025; }
   for (const mg of months) for (const c of mg.userData.cards.children) {
@@ -1098,7 +1113,7 @@ function frame() {
 (async () => {
   await Promise.race([Promise.all(['500', '700', '900'].map((w) => document.fonts.load(`${w} 40px "Noto Sans KR"`, '가나다월일'))), new Promise((r) => setTimeout(r, 4000))]);
   FONT_KR = new FontLoader().parse(KR_FONT_JSON);
-  for (let d = 1; d <= 31; d++) { const g = krGeo(String(d), 0.42, 0.1); g.translate(0, 0, 0.02); DIG[d] = g; }
+  for (let d = 1; d <= 31; d++) { const g = krGeo(String(d), 0.44, 0.05); g.translate(0, 0, 0.004); DIG[d] = g; }
   const t0 = performance.now();
   for (let i = 0; i < 12; i++) buildMonth(i);
   for (const tile of tiles) (monthTiles[tile.userData.cell.userData.mi] ||= []).push(tile);
