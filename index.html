@@ -8,14 +8,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-  :root { --ink:#f7ebdc; --dim:#c9ab92; --gold:#f3b562; --acc:#f3b562; --glass:rgba(52,24,16,.52); --line:rgba(255,206,150,.22); --hov:rgba(255,215,170,.12); }
+  :root { --ink:#ece4d8; --dim:#9d9182; --gold:#c8a66e; --acc:#c8a66e; --glass:rgba(22,17,14,.66); --line:rgba(236,222,200,.11); --hov:rgba(236,222,200,.08); }
   * { box-sizing: border-box; }
-  html, body { margin:0; height:100%; overflow:hidden; background:#2a120c; color:var(--ink);
+  html, body { margin:0; height:100%; overflow:hidden; background:#120e0c; color:var(--ink);
     font-family:"Noto Sans KR", system-ui, sans-serif; -webkit-tap-highlight-color:transparent; }
   canvas { display:block; touch-action:none; }
   button { font:inherit; color:inherit; cursor:pointer; }
   .glass { background:var(--glass); border:1px solid var(--line); backdrop-filter:blur(14px) saturate(1.3);
-    -webkit-backdrop-filter:blur(14px) saturate(1.3); border-radius:16px; box-shadow:0 10px 36px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,225,190,.14); }
+    -webkit-backdrop-filter:blur(14px) saturate(1.3); border-radius:16px; box-shadow:0 12px 40px rgba(0,0,0,.4); }
 
   #top { position:fixed; top:12px; left:12px; right:12px; display:flex; align-items:center; gap:12px; pointer-events:none; z-index:5; }
   #top > * { pointer-events:auto; }
@@ -31,12 +31,12 @@
   .tools { display:flex; gap:6px; padding:4px; }
   .tools button { background:none; border:0; height:40px; padding:0 12px; border-radius:12px; white-space:nowrap; }
   .tools button:hover, .tools button.on { background:var(--hov); }
-  .tools button.add { background:linear-gradient(180deg,#f8cf8e,#e39a4c); color:#2a140a; font-weight:900; }
+  .tools button.add { background:#c8a66e; color:#17110c; font-weight:900; }
   .tools button.add:hover { filter:brightness(1.08); }
 
   #chips { position:fixed; left:50%; bottom:14px; transform:translateX(-50%); display:flex; gap:4px; padding:5px; z-index:5; max-width:calc(100vw - 24px); overflow-x:auto; scrollbar-width:none; }
   #chips button { flex:0 0 auto; width:42px; height:34px; border:0; border-radius:10px; background:none; font-weight:700; color:var(--dim); }
-  #chips button.on { background:linear-gradient(180deg,#f8cf8e,#e39a4c); color:#2a140a; }
+  #chips button.on { background:#c8a66e; color:#17110c; }
   #chips button:hover:not(.on) { background:var(--hov); color:var(--ink); }
 
   #hint { position:fixed; left:50%; bottom:62px; transform:translateX(-50%); font-size:12.5px; color:var(--dim); padding:6px 12px; white-space:nowrap; z-index:4; transition:opacity .6s; }
@@ -72,7 +72,7 @@
     border-radius:10px; padding:9px 11px; font:inherit; font-size:14px; outline:none; resize:none; color-scheme:dark; }
   #pForm input:focus, #pForm select:focus, #pForm textarea:focus { border-color:rgba(243,181,98,.7); }
   #pForm .row > input[type=time] { flex:0 0 128px; }
-  #fSubmit { flex:1; border:0; border-radius:10px; padding:10px; font-weight:900; color:#2a140a; background:linear-gradient(180deg,#f8cf8e,#e39a4c); }
+  #fSubmit { flex:1; border:0; border-radius:10px; padding:10px; font-weight:900; color:#17110c; background:#c8a66e; }
   #fCancel { border:1px solid var(--line); background:none; border-radius:10px; padding:10px 14px; }
   .cats { display:flex; flex-wrap:wrap; gap:6px; }
   .cats label { display:flex; align-items:center; gap:5px; font-size:12.5px; padding:4px 9px; border-radius:99px; border:1px solid var(--line); cursor:pointer; color:var(--dim); }
@@ -90,12 +90,12 @@
   #gMenu button { background:none; border:0; text-align:left; padding:9px 12px; border-radius:10px; font-size:14px; }
   #gMenu button:hover { background:var(--hov); }
   .gchk { display:flex; align-items:center; gap:7px; font-size:13px; color:var(--dim); cursor:pointer; }
-  .gchk input { width:auto !important; accent-color:#f3b562; }
+  .gchk input { width:auto !important; accent-color:#c8a66e; }
   .gchk[hidden] { display:none; }
   .gtag { display:inline-block; margin-left:6px; padding:0 6px; border-radius:6px; font-size:11px; font-weight:700; color:#bcd4ff; background:rgba(66,133,244,.24); vertical-align:2px; }
   #fSubmit:disabled { filter:grayscale(.6); opacity:.7; }
 
-  #loading { position:fixed; inset:0; display:grid; place-items:center; background:radial-gradient(circle at 50% 40%,#5a2616,#1c0b07); z-index:20; font-size:15px; color:var(--dim); transition:opacity .8s; }
+  #loading { position:fixed; inset:0; display:grid; place-items:center; background:#120e0c; z-index:20; font-size:15px; color:var(--dim); transition:opacity .8s; }
   #loading b { display:block; font-size:42px; color:var(--acc); font-weight:900; letter-spacing:.06em; text-align:center; }
   #toast { position:fixed; left:50%; top:76px; transform:translateX(-50%); padding:9px 16px; font-size:13.5px; z-index:8; opacity:0; transition:opacity .3s; pointer-events:none; }
 
@@ -201,12 +201,12 @@ const MEMORIAL = { '2027-05-08': '어버이날', '2027-05-15': '스승의 날', 
 const shortHol = (s) => s.startsWith('대체') ? '대체공휴일' : s.replace('설날 연휴', '설 연휴');
 
 const CATS = [
-  { id: 'work', name: '업무', color: '#bfa6f7' },
-  { id: 'class', name: '수업', color: '#8fe3bd' },
-  { id: 'me', name: '개인', color: '#f9b98e' },
-  { id: 'trip', name: '여행', color: '#f6dc8c' },
-  { id: 'imp', name: '중요', color: '#f8968a' },
-  { id: 'etc', name: '기타', color: '#a8c8f2' },
+  { id: 'work', name: '업무', color: '#a9a3cf' },
+  { id: 'class', name: '수업', color: '#9dbba2' },
+  { id: 'me', name: '개인', color: '#d6a487' },
+  { id: 'trip', name: '여행', color: '#d4bd84' },
+  { id: 'imp', name: '중요', color: '#c97d6c' },
+  { id: 'etc', name: '기타', color: '#97adc2' },
 ];
 const catOf = (id) => CATS.find((c) => c.id === id) || CATS[5];
 
@@ -253,7 +253,7 @@ document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.75;
+scene.environmentIntensity = 0.6;
 
 const FOV = 40;
 const camera = new THREE.PerspectiveCamera(FOV, innerWidth / innerHeight, 0.1, 1200);
@@ -262,7 +262,7 @@ controls.enableDamping = true; controls.dampingFactor = 0.08;
 controls.minDistance = 2.5; controls.maxDistance = 140; controls.maxPolarAngle = Math.PI * 0.62;
 
 
-scene.add(new THREE.HemisphereLight(0xfff0e0, 0x5a2a18, 1.0));
+scene.add(new THREE.HemisphereLight(0xfff6ea, 0x2a2018, 1.0));
 const key = new THREE.DirectionalLight(0xfff0dc, 1.5);
 key.position.set(-10, 16, 40); scene.add(key);
 
@@ -273,12 +273,10 @@ key.position.set(-10, 16, 40); scene.add(key);
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
     fragmentShader: `varying vec3 vP;
       void main(){ float y = vP.y;
-        vec3 top = vec3(.030,.010,.008), mid = vec3(.20,.065,.035), low = vec3(.045,.015,.010);
+        vec3 top = vec3(.006,.0045,.0038), mid = vec3(.040,.026,.019), low = vec3(.008,.006,.005);
         vec3 c = y > 0. ? mix(mid, top, smoothstep(0., .55, y)) : mix(mid, low, smoothstep(0., .22, -y));
         // 달력 뒤에서 번지는 구릿빛 노을과 옅은 빛 얼룩
-        c += vec3(.42,.14,.06) * smoothstep(.75, 0., distance(vP, normalize(vec3(0.,.12,-1.)))) * .55;
-        c += vec3(.30,.10,.08) * smoothstep(.5, 0., distance(vP, normalize(vec3(-.7,.35,-.62)))) * .35;
-        c += vec3(.36,.18,.06) * smoothstep(.45, 0., distance(vP, normalize(vec3(.72,.05,-.68)))) * .3;
+        c += vec3(.10,.066,.042) * smoothstep(.8, 0., distance(vP, normalize(vec3(0.,.1,-1.)))) * .6;
         gl_FragColor = vec4(c, 1.); }`,
   }));
   scene.add(sky);
@@ -291,10 +289,10 @@ const starMat = new THREE.ShaderMaterial({
       gl_PointSize = aS * uPR * (.6 + vA * .7); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
   fragmentShader: `varying float vA; void main(){ vec2 p = gl_PointCoord - .5; float d = length(p);
       float core = smoothstep(.5, 0., d);
-      gl_FragColor = vec4(vec3(1., .78, .58) * core * core * vA * .55, 1.); }`,
+      gl_FragColor = vec4(vec3(1., .9, .78) * core * core * vA * .22, 1.); }`,
 });
 {
-  const N = 700, pos = new Float32Array(N * 3), s = new Float32Array(N), p = new Float32Array(N);
+  const N = 260, pos = new Float32Array(N * 3), s = new Float32Array(N), p = new Float32Array(N);
   for (let i = 0; i < N; i++) {
     const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, y = Math.pow(Math.random(), .7) * .95 + .02;
     const r = Math.sqrt(1 - y * y); pos.set([Math.cos(th) * r * 500, y * 500 - 40 * (u * 0), Math.sin(th) * r * 500], i * 3);
@@ -314,7 +312,7 @@ const floorMat = new THREE.ShaderMaterial({
     void main(){ vec2 g = abs(fract(vW / 3.) - .5); float l = smoothstep(.035, .0, min(g.x, g.y));
       float r = length(vW); float fade = smoothstep(150., 20., r);
       float ring = smoothstep(1.2, 0., abs(r - 27. - sin(uT * .6) * .4)) * .5;
-      gl_FragColor = vec4(vec3(1., .72, .42), (l * .16 + ring * .22) * fade); }`,
+      gl_FragColor = vec4(vec3(.85, .76, .62), l * .06 * fade); }`,   // 바닥 격자는 아주 옅게, 빛 고리 없음
 });
 { const f = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), floorMat); f.rotation.x = -Math.PI / 2; f.position.y = -6.5; scene.add(f); }
 
@@ -327,19 +325,19 @@ const cube = (hex) => new THREE.MeshPhysicalMaterial({ color: hex, metalness: 0,
 const ink = (hex) => new THREE.MeshStandardMaterial({ color: hex, metalness: 0, roughness: 0.55 });
 const flat = (hex) => new THREE.MeshBasicMaterial({ color: hex, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 const MAT = {
-  tile: cube('#f6e8d8'),
-  tileRed: cube('#f8d8cf'),
-  tileBlue: cube('#e2e3ef'),
-  tileToday: cube('#fbdc98'),
-  digit: flat('#3a2116'),
-  digitRed: flat('#c0352c'),
-  digitBlue: flat('#3a58a0'),
-  gold: flat('#7a4a00'),
+  tile: cube('#ece6dc'),
+  tileRed: cube('#ece6dc'),
+  tileBlue: cube('#ece6dc'),
+  tileToday: cube('#dcc396'),
+  digit: flat('#211a15'),
+  digitRed: flat('#a8402c'),
+  digitBlue: flat('#3b5675'),
+  gold: flat('#211a15'),
   // 어두운 판 위 요일 글자 (밝게)
-  dow: flat('#f4e3cc'), dowRed: flat('#ff9c86'), dowBlue: flat('#a9c2f4'),
+  dow: flat('#cfc4b4'), dowRed: flat('#cf7f69'), dowBlue: flat('#8ba2bd'),
   // 판은 반투명 유리 (투과 굴절은 쓰지 않는다: 앞의 글자까지 흐리게 비쳐 글자 둘레가 번져 보였다)
-  plate: new THREE.MeshPhysicalMaterial({ color: '#ffd2a8', metalness: 0, roughness: 0.55, transparent: true, opacity: 0.13, specularIntensity: 0.3, depthWrite: false, side: THREE.DoubleSide }),
-  title: [ink('#f6d9a6'), ink('#a8743c')],   // 제목만 입체: 옆면을 앞면보다 짙게 해 번져 보이지 않게
+  plate: new THREE.MeshPhysicalMaterial({ color: '#e8dccb', metalness: 0, roughness: 0.6, transparent: true, opacity: 0.06, specularIntensity: 0.3, depthWrite: false, side: THREE.DoubleSide }),
+  title: [ink('#e6dccd'), ink('#6f5f4c')],   // 제목만 입체: 옆면을 앞면보다 짙게 해 번져 보이지 않게
 };
 const GEM_GEO = {
   work: new THREE.OctahedronGeometry(1),
@@ -424,7 +422,7 @@ function buildMonth(mi) {
   mg.add(new THREE.Mesh(pg, MAT.plate));
   // 가는 테두리 (곡면을 따라)
   const hue = ((mi / 12) * 0.85 + 0.58) % 1, neon = new THREE.Color().setHSL(hue, 0.6, 0.7);
-  const nm = new THREE.MeshBasicMaterial({ color: '#f2c27b', transparent: true, opacity: 0.9, toneMapped: false });
+  const nm = new THREE.MeshBasicMaterial({ color: '#c8a66e', transparent: true, opacity: 0.9, toneMapped: false });
   const hw = BLOCK.w / 2, y1 = BLOCK.cy - BLOCK.h / 2, y2 = BLOCK.cy + BLOCK.h / 2, pts = [];
   const edge = (xa, ya, xb, yb, n) => { for (let i = 0; i < n; i++) { const x = xa + (xb - xa) * i / n, y = ya + (yb - ya) * i / n; pts.push(new THREE.Vector3(x, y, surfZ(x, y) - 0.46)); } };
   edge(-hw, y1, hw, y1, 40); edge(hw, y1, hw, y2, 46); edge(hw, y2, -hw, y2, 40); edge(-hw, y2, -hw, y1, 46);
@@ -434,7 +432,7 @@ function buildMonth(mi) {
   // 제목: 입체 한글 "N월" + 영문·연도 작은 글씨
   mg.add(onSurf(new THREE.Mesh(krGeo(`${mi + 1}월`, 0.92, 0.14), MAT.title), 0, 5.2, -0.1));
   const sub = canvasPlane(1024, 96, 4.2, (g, w, h) => {  // (밝은 판 위 짙은 글씨)
-    g.font = '700 46px "Noto Sans KR"'; g.fillStyle = '#e8cba6'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '700 46px "Noto Sans KR"'; g.fillStyle = '#9d9182'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.letterSpacing = '14px'; g.fillText(`${MONTH_EN[mi]} · ${YEAR}`, w / 2, h / 2);
   });
   mg.add(onSurf(sub, 0, 4.5, -0.1));
@@ -532,7 +530,7 @@ function buildCards(k) {
   if (cell.userData.mem) items.push({ color: '#c9b4a0', top: '기념일', title: cell.userData.mem, side: '' });
   const list = eventsOf(k);
   for (const ev of list.slice(0, 7)) { const c = catOf(ev.cat); items.push({ color: c.color, top: ev.time || '하루 종일', title: ev.title, side: c.name + (ev.g ? ' · 구글' : '') + (ev.note ? ' · 메모' : ''), id: ev.id }); }
-  if (list.length > 7) items.push({ color: '#f2c27b', top: '', title: `그 밖에 ${list.length - 7}개 더`, side: '' });
+  if (list.length > 7) items.push({ color: '#c8a66e', top: '', title: `그 밖에 ${list.length - 7}개 더`, side: '' });
   if (!list.length) items.push({ color: '#c9ab92', top: '일정 없음', title: innerWidth < 760 ? '아래 창에서 추가해 보세요' : '오른쪽 창에서 추가해 보세요', side: '', ghost: true });
   const n = items.length, gap = 0.78;
   items.forEach((it, i) => {
@@ -583,7 +581,7 @@ function spawnGlint() {
   tile.userData.cell.localToWorld(sp.position.set(x, y, TD / 2 + 0.05 + Math.random() * 0.08));
   sp.userData.life = 0; sp.userData.dur = .55 + Math.random() * .5; sp.userData.size = (mode === 'overview' ? .6 : .34) * (.6 + Math.random() * .7);
   sp.material.rotation = Math.random(); sp.visible = true;
-  const tint = [[2.4, 2.2, 1.9], [2.6, 1.9, 1.2], [1.8, 2.2, 2.8], [2.6, 1.7, 2.2]][(Math.random() * 4) | 0];
+  const tint = [1.25, 1.12, 0.95];   // 무지개빛 대신 따뜻한 흰빛 하나
   sp.material.color.setRGB(...tint);
 }
 
@@ -791,7 +789,7 @@ $('#fCats').innerHTML = CATS.map((c, i) => `<label style="color:${c.color}"><inp
 
 function burst(cell) { for (let i = 0; i < 14; i++) setTimeout(() => { const sp = glints.find((g) => !g.visible); if (!sp) return;
   cell.localToWorld(sp.position.set((Math.random() - .5) * 1.1, (Math.random() - .5) * 1.1, TD / 2 + .1 + Math.random() * .4));
-  Object.assign(sp.userData, { life: 0, dur: .7, size: .7 }); sp.visible = true; sp.material.color.setRGB(2.8, 2.2, 1.2); }, i * 35); }
+  Object.assign(sp.userData, { life: 0, dur: .7, size: .7 }); sp.visible = true; sp.material.color.setRGB(1.4, 1.2, 0.85); }, i * 35); }
 let toastT;
 function toast(s) { const t = $('#toast'); t.textContent = s; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => (t.style.opacity = 0), 1600); }
 
@@ -971,20 +969,20 @@ const WK = { cw: 2.08, step: 2.34, cd: 1.1, yTop: 3.7, span: 7.5, allY: 4.3, Y: 
 const weekGroup = new THREE.Group(); weekGroup.position.set(0, WK.Y, WK.Z); weekGroup.visible = false; scene.add(weekGroup);
 let wkStart = null, wkT = 0, weekDirty = false, weekPick = [], wkLine = null, wkH = { H0: 8, HY: 0.5 }, drag = null;
 const WMAT = {
-  edge: new THREE.MeshBasicMaterial({ color: '#f2c27b', transparent: true, opacity: 0.55, toneMapped: false }),
-  edgeDim: new THREE.MeshBasicMaterial({ color: '#f2c27b', transparent: true, opacity: 0.2, toneMapped: false }),
-  back: new THREE.MeshBasicMaterial({ color: '#ffcf9a', transparent: true, opacity: 0.05, depthWrite: false, side: THREE.DoubleSide }),
-  hour: new THREE.LineBasicMaterial({ color: '#f2c27b', transparent: true, opacity: 0.16 }),
-  slab: new THREE.MeshStandardMaterial({ color: '#f5d29c', emissive: '#f0a85a', emissiveIntensity: 0.45, roughness: 0.4 }),
-  slabToday: new THREE.MeshStandardMaterial({ color: '#fff0d2', emissive: '#ffc27a', emissiveIntensity: 1.1, roughness: 0.4 }),
-  ring: new THREE.MeshBasicMaterial({ color: '#f3b562', toneMapped: false }),
-  line: new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .86, .72), toneMapped: false }),
-  name: flat('#e9d2b6'), nameRed: flat('#ff9c86'), nameBlue: flat('#a9c2f4'),
-  date: flat('#f7ebdc'), dateRed: flat('#ffb3a3'), dateBlue: flat('#c2d4f7'), dateToday: flat('#2a140a'),
+  edge: new THREE.MeshBasicMaterial({ color: '#c8a66e', transparent: true, opacity: 0.42, toneMapped: false }),
+  edgeDim: new THREE.MeshBasicMaterial({ color: '#c8a66e', transparent: true, opacity: 0.16, toneMapped: false }),
+  back: new THREE.MeshBasicMaterial({ color: '#e8dccb', transparent: true, opacity: 0.035, depthWrite: false, side: THREE.DoubleSide }),
+  hour: new THREE.LineBasicMaterial({ color: '#e8dccb', transparent: true, opacity: 0.09 }),
+  slab: new THREE.MeshStandardMaterial({ color: '#3a3029', roughness: 0.55, metalness: 0.2 }),
+  slabToday: new THREE.MeshStandardMaterial({ color: '#c8a66e', roughness: 0.45, metalness: 0.4 }),
+  ring: new THREE.MeshBasicMaterial({ color: '#c8a66e', toneMapped: false }),
+  line: new THREE.MeshBasicMaterial({ color: '#d8bb86', toneMapped: false }),
+  name: flat('#9d9182'), nameRed: flat('#cf7f69'), nameBlue: flat('#8ba2bd'),
+  date: flat('#ece4d8'), dateRed: flat('#d98c75'), dateBlue: flat('#9fb5cf'), dateToday: flat('#17110c'),
 };
 const evMats = {};
 const evMat = (hex) => evMats[hex] ||= new THREE.MeshPhysicalMaterial({ color: hex, roughness: 0.35, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.25,
-  emissive: hex, emissiveIntensity: 0.12, transparent: true, opacity: 0.92 });
+  emissive: hex, emissiveIntensity: 0.04, transparent: true, opacity: 0.96 });
 const sundayOf = (k) => { const [y, m, d] = k.split('-').map(Number); return addDays(k, -new Date(y, m - 1, d).getDay()); };
 const weekKeys = () => Array.from({ length: 7 }, (_, i) => addDays(wkStart, i));
 const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
@@ -1038,16 +1036,16 @@ function buildWeek(animate = true) {
   // 위 제목: 2027년 1월 3일 – 9일
   const [a, b] = [keys[0], keys[6]].map((k) => k.split('-').map(Number));
   const ttl = `${a[0]}년 ${a[1]}월 ${a[2]}일 – ${a[1] === b[1] ? '' : b[1] + '월 '}${b[2]}일`;
-  const tp = canvasPlane(1400, 110, 9.2, (g, W, H) => { g.font = '700 60px "Noto Sans KR"'; g.fillStyle = '#f0d6b4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.letterSpacing = '6px'; g.fillText(ttl, W / 2, H / 2); }, { dim: 1 });
+  const tp = canvasPlane(1400, 110, 9.2, (g, W, H) => { g.font = '600 60px "Noto Sans KR"'; g.fillStyle = '#cfc4b4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.letterSpacing = '6px'; g.fillText(ttl, W / 2, H / 2); }, { dim: 1 });
   tp.position.set(0, 7.0, 0); root.add(tp);
   // 시간 눈금 (왼쪽)
   const x0 = -3 * WK.step - WK.cw / 2;
   for (let h = H0; h <= H1; h += (H1 - H0 > 16 ? 2 : 1)) {
-    const lb = canvasPlane(160, 64, 1.0, (g, W, H) => { g.font = '700 40px "Noto Sans KR"'; g.fillStyle = '#d9b896'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(`${h}시`, W - 8, H / 2); }, { dim: 1 });
+    const lb = canvasPlane(160, 64, 1.0, (g, W, H) => { g.font = '700 40px "Noto Sans KR"'; g.fillStyle = '#7d7266'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(`${h}시`, W - 8, H / 2); }, { dim: 1 });
     lb.position.set(x0 - 0.58, yOf(h * 60), 0); root.add(lb);
   }
   const hl = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.2), WMAT.back); hl.visible = false; root.add(hl);
-  const lab = canvasPlane(220, 64, 1.1, (g, W, H) => { g.font = '700 36px "Noto Sans KR"'; g.fillStyle = '#e9c9a4'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText('하루 종일', W - 8, H / 2); }, { dim: 1 });
+  const lab = canvasPlane(220, 64, 1.1, (g, W, H) => { g.font = '700 36px "Noto Sans KR"'; g.fillStyle = '#7d7266'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText('하루 종일', W - 8, H / 2); }, { dim: 1 });
   lab.position.set(x0 - 0.62, WK.allY, 0); root.add(lab);
 
   days.forEach((day, c) => {
@@ -1072,7 +1070,7 @@ function buildWeek(animate = true) {
     if (isToday) { const disc = new THREE.Mesh(new THREE.CircleGeometry(0.36, 48), WMAT.ring); disc.position.set(0, 5.35, 0); col.add(disc); }
     if (!inYear) { nm.material = WMAT.edgeDim; dn.material = WMAT.edgeDim; }
     if (hol) {
-      const hp = canvasPlane(300, 56, 1.6, (g, W, H) => { fitText(g, hol, W - 8, 34, 700); g.fillStyle = '#ff9c86'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(hol, W / 2, H / 2); }, { dim: 1 });
+      const hp = canvasPlane(300, 56, 1.6, (g, W, H) => { fitText(g, hol, W - 8, 34, 700); g.fillStyle = '#cf7f69'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(hol, W / 2, H / 2); }, { dim: 1 });
       hp.position.set(0, 4.86, 0); col.add(hp);
     }
     // 하루 종일 일정: 위쪽 칸에 알약 모양으로
@@ -1086,7 +1084,7 @@ function buildWeek(animate = true) {
       Object.assign(blk.userData, { y, t0: t0 + c * 0.05 + i * 0.04, anim: animate }); col.add(blk); weekPick.push(body, face);
     });
     if (day.all.length > 2) {
-      const more = canvasPlane(120, 48, 0.5, (g, W, H) => { g.font = '800 30px "Noto Sans KR"'; g.fillStyle = '#f3b562'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('+' + (day.all.length - 2), W / 2, H / 2); }, { dim: 1 });
+      const more = canvasPlane(120, 48, 0.5, (g, W, H) => { g.font = '800 30px "Noto Sans KR"'; g.fillStyle = '#c8a66e'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('+' + (day.all.length - 2), W / 2, H / 2); }, { dim: 1 });
       more.position.set(WK.cw / 2 - 0.2, WK.allY + 0.33, 0.2); col.add(more);
     }
     // 시간 일정: 겹치면 나란히 (줄 나누기)
@@ -1114,9 +1112,9 @@ function buildWeek(animate = true) {
       const now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
       if (mins >= H0 * 60 && mins <= H1 * 60) {
         const line = new THREE.Group(); line.position.set(-x, yOf(mins), 0.25);
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(7 * WK.step, 0.028, 0.028), WMAT.line); line.add(bar);
-        const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex, color: new THREE.Color(2.2, 1.6, 1.1), blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, transparent: true }));
-        glow.position.x = x; glow.scale.set(1.4, 1.4, 1); line.add(glow); line.userData.glow = glow;
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(7 * WK.step, 0.016, 0.016), WMAT.line); line.add(bar);
+        const glow = new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 14), WMAT.line);   // 지금 시각: 오늘 칸에 작은 황동 점
+        glow.position.x = x; line.add(glow); line.userData.glow = glow;
         col.add(line); wkLine = line;
       }
     }
@@ -1330,7 +1328,7 @@ function frame() {
       const p = Math.min(1, Math.max(0, (t - u.t0) / 0.8));   // 일정 블록도 위에서 떨어져 튄다
       b.position.y = u.y + 4 * (1 - easeOutBounce(p)); b.scale.setScalar(p > 0 ? 1 : 0.001);
     }
-    if (wkLine) { const s = 1.2 + Math.sin(t * 2.4) * 0.25; wkLine.userData.glow.scale.set(s, s, 1); }
+    if (wkLine) wkLine.userData.glow.scale.setScalar(1 + Math.sin(t * 2.4) * 0.15);
   }
   placeMonths();
 
@@ -1373,7 +1371,7 @@ function frame() {
   });
 
   // 반짝이
-  if (sparkleOn && introT > 1.2) { glintAcc += dt * (mode === 'overview' ? 16 : 9); while (glintAcc > 1) { spawnGlint(); glintAcc--; } }
+  if (sparkleOn && introT > 1.2) { glintAcc += dt * (mode === 'overview' ? 4 : 2.5); while (glintAcc > 1) { spawnGlint(); glintAcc--; } }
   for (const sp of glints) if (sp.visible) {
     sp.userData.life += dt / sp.userData.dur; const L = sp.userData.life;
     if (L >= 1) { sp.visible = false; continue; }
