@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>달력 위젯</title>
+<link rel="manifest" href="widget.webmanifest">
+<meta name="theme-color" content="#8CC8EA">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  /* 본 달력과 같은 두 빛: 하늘 #8CC8EA + 햇살 #F2CF63, 글씨 쪽빛 #1E3557 */
+  :root { --ink:#1E3557; --dim:#5d7391; --sky:#8CC8EA; --sun:#F2CF63; --red:#C9483E; --blue:#2F6FB5;
+    --glass:rgba(247,250,252,.7); --line:rgba(30,53,87,.12); --hov:rgba(30,53,87,.07); }
+  * { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; }
+  body { color:var(--ink); font-family:"Noto Sans KR", system-ui, sans-serif; font-size:14px;
+    background:
+      radial-gradient(40% 18% at 22% 14%, rgba(255,255,255,.55), transparent 70%),
+      radial-gradient(34% 14% at 78% 30%, rgba(255,255,255,.4), transparent 70%),
+      radial-gradient(60% 20% at 50% 88%, rgba(255,255,255,.35), transparent 70%),
+      linear-gradient(#6fb0e0, #a9d4f0 45%, #dcedf8);
+    min-height:100vh; padding:10px; display:flex; }
+  button { font:inherit; color:inherit; cursor:pointer; border:0; background:none; }
+  button:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  .card { flex:1; display:flex; flex-direction:column; background:var(--glass); border:1px solid rgba(255,255,255,.7);
+    backdrop-filter:blur(14px) saturate(1.2); -webkit-backdrop-filter:blur(14px) saturate(1.2);
+    border-radius:18px; box-shadow:0 10px 30px rgba(30,53,87,.14); padding:14px 14px 12px; min-width:0; }
+
+  header { display:flex; align-items:center; gap:4px; margin-bottom:8px; }
+  #title { flex:1; display:flex; align-items:baseline; gap:8px; }
+  #mon { font-size:30px; font-weight:900; line-height:1; letter-spacing:-.01em; }
+  #yr { color:var(--dim); font-weight:500; font-variant-numeric:tabular-nums; }
+  header button { width:32px; height:32px; border-radius:10px; font-size:18px; color:var(--dim); }
+  header button:hover { background:var(--hov); color:var(--ink); }
+  #today { width:auto; padding:0 10px; font-size:13px; font-weight:700; color:var(--ink); background:var(--sun); }
+  #today:hover { background:var(--sun); filter:brightness(1.04); }
+  #today[hidden] { display:none; }
+
+  .grid { display:grid; grid-template-columns:repeat(7, 1fr); gap:3px; }
+  .dow { text-align:center; font-size:12px; font-weight:700; color:var(--dim); padding:2px 0 4px; }
+  .dow.su { color:var(--red); } .dow.sa { color:var(--blue); }
+  .d { position:relative; aspect-ratio:1 / .92; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-weight:700; font-variant-numeric:tabular-nums; background:rgba(255,255,255,.55); box-shadow:0 1px 0 rgba(30,53,87,.08); }
+  .d:hover { background:#fff; }
+  .d.out { visibility:hidden; }
+  .d.su, .d.hol { color:var(--red); } .d.sa { color:var(--blue); }
+  .d.now { background:var(--sun); color:var(--ink); }
+  .d.sel { outline:2px solid var(--blue); outline-offset:-2px; }
+  .d .dots { position:absolute; bottom:4px; display:flex; gap:2px; }
+  .d .dots i { width:5px; height:5px; border-radius:2px; transform:rotate(45deg); }
+
+  .list { margin-top:12px; border-top:1px solid var(--line); padding-top:10px; flex:1; min-height:0; overflow-y:auto; }
+  h2 { margin:0 0 6px; font-size:14px; font-weight:900; }
+  h3 { margin:12px 0 6px; font-size:12.5px; font-weight:700; color:var(--dim); }
+  ul { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+  li { display:flex; gap:8px; align-items:baseline; padding:5px 8px; border-radius:10px; background:rgba(255,255,255,.5); }
+  li .bar { flex:0 0 4px; align-self:stretch; border-radius:2px; }
+  li .tm { flex:0 0 auto; font-size:12.5px; color:var(--dim); font-variant-numeric:tabular-nums; }
+  li .tt { flex:1; min-width:0; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  li.hol .tt { color:var(--red); font-weight:500; } li.mem .tt { color:var(--blue); font-weight:500; }
+  .empty { color:var(--dim); font-size:13px; padding:4px 2px; }
+
+  footer { margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  #open { padding:8px 12px; border-radius:10px; font-weight:700; background:rgba(255,255,255,.7); border:1px solid var(--line); }
+  #open:hover { background:#fff; }
+  #note { font-size:11.5px; color:var(--dim); }
+</style>
+</head>
+<body>
+<main class="card">
+  <header>
+    <div id="title"><span id="mon"></span><span id="yr"></span></div>
+    <button id="today" hidden>오늘</button>
+    <button id="prev" aria-label="이전 달">‹</button>
+    <button id="next" aria-label="다음 달">›</button>
+  </header>
+  <div class="grid" id="grid"></div>
+  <section class="list" aria-live="polite">
+    <h2 id="dayT"></h2>
+    <ul id="dayL"></ul>
+    <h3 id="upT">다가오는 일주일</h3>
+    <ul id="upL"></ul>
+  </section>
+  <footer>
+    <span id="note"></span>
+    <button id="open">입체 달력에서 열기</button>
+  </footer>
+</main>
+<script type="module">
+import { holidaysOf } from './holidays.js';
+// 본 달력(index.html)과 같은 저장소를 읽는다: 이 기기 일정 + 마지막으로 맞춘 구글 일정
+const LS = 'calendar-2027-3d.events.v1', GLS = 'calendar-2027-3d.gcache.v1';
+const CATS = { work: '#9fb2f0', class: '#86cfb3', me: '#f4ac90', trip: '#f6d77a', imp: '#ee8a84', etc: '#a8c6de' };
+const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+const $ = (s) => document.querySelector(s), pad = (n) => String(n).padStart(2, '0');
+const keyOf = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch { return {}; } };
+let EV = {}, GEV = {};
+const load = () => { EV = read(LS); GEV = read(GLS); };
+const eventsOf = (k) => [...(EV[k] || []), ...(GEV[k] || [])].sort((a, b) => (a.time || '').localeCompare(b.time || '') || a.title.localeCompare(b.title));
+const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const hhmm = (n) => `${pad(Math.floor(n / 60))}:${pad(n % 60)}`;
+const spanOf = (ev) => !ev.time ? '하루 종일' : ev.dur ? `${ev.time}–${hhmm(Math.min(1440, toMin(ev.time) + ev.dur))}` : ev.time;
+const addDays = (k, n) => { const [y, m, d] = k.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
+const todayKey = () => { const t = new Date(); return keyOf(t.getFullYear(), t.getMonth(), t.getDate()); };
+const hcache = {};
+const H = (y) => (hcache[y] ||= holidaysOf(y));
+const label = (k) => { const [y, m, d] = k.split('-').map(Number); return `${m}월 ${d}일 ${DOW[new Date(y, m - 1, d).getDay()]}요일`; };
+
+let T = todayKey(), view = { y: +T.slice(0, 4), m: +T.slice(5, 7) - 1 }, sel = T;
+
+function li(cls, color, tm, title) {
+  const e = document.createElement('li'); if (cls) e.className = cls;
+  const b = document.createElement('span'); b.className = 'bar'; b.style.background = color;
+  const a = document.createElement('span'); a.className = 'tm'; a.textContent = tm;
+  const t = document.createElement('span'); t.className = 'tt'; t.textContent = title; t.title = title;
+  e.append(b, a, t); return e;
+}
+function render() {
+  const { y, m } = view;
+  $('#mon').textContent = `${m + 1}월`; $('#yr').textContent = y;
+  $('#today').hidden = keyOf(y, m, 1).slice(0, 7) === T.slice(0, 7) && sel === T;
+  const g = $('#grid'); g.textContent = '';
+  DOW.forEach((w, i) => { const e = document.createElement('div'); e.className = 'dow' + (i === 0 ? ' su' : i === 6 ? ' sa' : ''); e.textContent = w; g.append(e); });
+  const first = new Date(y, m, 1).getDay(), nd = new Date(y, m + 1, 0).getDate(), { hol, mem } = H(y);
+  for (let i = 0; i < first; i++) { const e = document.createElement('div'); e.className = 'd out'; g.append(e); }
+  for (let d = 1; d <= nd; d++) {
+    const k = keyOf(y, m, d), c = (first + d - 1) % 7, list = eventsOf(k);
+    const b = document.createElement('button'); b.className = 'd' + (c === 0 ? ' su' : c === 6 ? ' sa' : '') + (hol[k] ? ' hol' : '') + (k === T ? ' now' : '') + (k === sel ? ' sel' : '');
+    b.textContent = d; b.title = [label(k), hol[k] || mem[k], ...list.map((e) => `${spanOf(e)} ${e.title}`)].filter(Boolean).join('\n');
+    if (list.length) { const dots = document.createElement('span'); dots.className = 'dots';
+      for (const ev of list.slice(0, 3)) { const i = document.createElement('i'); i.style.background = CATS[ev.cat] || CATS.etc; dots.append(i); } b.append(dots); }
+    b.onclick = () => { sel = k; render(); };
+    g.append(b);
+  }
+  // 고른 날
+  const sy = +sel.slice(0, 4), sh = H(sy);
+  $('#dayT').textContent = (sel === T ? '오늘, ' : '') + label(sel);
+  const dl = $('#dayL'); dl.textContent = '';
+  if (sh.hol[sel]) dl.append(li('hol', 'var(--red)', '공휴일', sh.hol[sel]));
+  if (sh.mem[sel]) dl.append(li('mem', 'var(--blue)', '기념일', sh.mem[sel]));
+  const today = eventsOf(sel);
+  for (const ev of today) dl.append(li('', CATS[ev.cat] || CATS.etc, spanOf(ev), ev.title));
+  if (!today.length && !sh.hol[sel] && !sh.mem[sel]) { const e = document.createElement('li'); e.className = 'empty'; e.style.background = 'none'; e.textContent = '일정이 없어요. 입체 달력에서 넣을 수 있어요.'; dl.append(e); }
+  // 그다음 7일
+  const ul = $('#upL'); ul.textContent = ''; let n = 0;
+  for (let i = 1; i <= 7 && n < 6; i++) {
+    const k = addDays(sel, i), [, mm, dd] = k.split('-').map(Number);
+    for (const ev of eventsOf(k)) { if (n++ >= 6) break; ul.append(li('', CATS[ev.cat] || CATS.etc, `${mm}/${dd} ${ev.time || ''}`.trim(), ev.title)); }
+  }
+  $('#upT').hidden = !n; ul.hidden = !n;
+  const gAt = Object.keys(GEV).length ? '구글 일정은 입체 달력에서 맞춘 것까지' : '';
+  $('#note').textContent = gAt;
+}
+function go(dm) { let { y, m } = view; m += dm; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12;
+  if (y < 2000 || y > 2050) return; view = { y, m }; sel = keyOf(y, m, 1) === T.slice(0, 8) + '01' ? T : keyOf(y, m, 1); render(); }
+$('#prev').onclick = () => go(-1);
+$('#next').onclick = () => go(1);
+$('#today').onclick = () => { T = todayKey(); view = { y: +T.slice(0, 4), m: +T.slice(5, 7) - 1 }; sel = T; render(); };
+$('#open').onclick = () => window.open(`./?y=${sel.slice(0, 4)}&day=${sel}`, '_blank');
+addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); });
+
+// 본 달력에서 일정을 바꾸면 바로 따라 바뀐다 (같은 저장소). 자정이 지나면 오늘을 옮긴다
+addEventListener('storage', (e) => { if (e.key === LS || e.key === GLS) { load(); render(); } });
+const tick = () => { const t = todayKey(); if (t !== T) { const was = sel === T; T = t; if (was) { sel = T; view = { y: +T.slice(0, 4), m: +T.slice(5, 7) - 1 }; } render(); } };
+setInterval(tick, 60000); addEventListener('focus', () => { load(); tick(); render(); });
+
+// 앱으로 설치해 처음 열 때 작은 창 크기로 맞춘다
+if (matchMedia('(display-mode: standalone)').matches && !localStorage.getItem('calendar-2027-3d.widgetSized')) {
+  try { resizeTo(380, 640); localStorage.setItem('calendar-2027-3d.widgetSized', '1'); } catch {}
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
+load(); render();
+</script>
+</body>
+</html>
