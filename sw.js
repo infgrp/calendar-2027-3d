@@ -1,6 +1,6 @@
 // 앱 설치용 서비스 워커: 이 사이트 파일은 새것 먼저(안 되면 저장본), 글꼴·three.js 는 저장본 먼저.
 // 구글 로그인·캘린더 API 는 손대지 않는다.
-const V = 'cal3d-v1';
+const V = 'cal3d-v2';
 const SHELL = ['./', './index.html', './widget.html', './holidays.js', './manifest.webmanifest', './widget.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 const CDN = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });

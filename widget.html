@@ -14,7 +14,8 @@
 <style>
   /* 본 달력과 같은 두 빛: 하늘 #8CC8EA + 햇살 #F2CF63, 글씨 쪽빛 #1E3557 */
   :root { --ink:#1E3557; --dim:#5d7391; --sky:#8CC8EA; --sun:#F2CF63; --red:#C9483E; --blue:#2F6FB5;
-    --glass:rgba(247,250,252,.7); --line:rgba(30,53,87,.12); --hov:rgba(30,53,87,.07); }
+    --line:rgba(30,53,87,.12); --hov:rgba(255,255,255,.5);
+    --lit:inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(30,53,87,.08), inset 0 0 22px rgba(255,255,255,.16); }
   * { box-sizing:border-box; }
   html, body { margin:0; min-height:100%; }
   body { color:var(--ink); font-family:"Noto Sans KR", system-ui, sans-serif; font-size:14px;
@@ -26,18 +27,21 @@
     min-height:100vh; padding:10px; display:flex; }
   button { font:inherit; color:inherit; cursor:pointer; border:0; background:none; }
   button:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
-  .card { flex:1; display:flex; flex-direction:column; background:var(--glass); border:1px solid rgba(255,255,255,.7);
-    backdrop-filter:blur(14px) saturate(1.2); -webkit-backdrop-filter:blur(14px) saturate(1.2);
-    border-radius:18px; box-shadow:0 10px 30px rgba(30,53,87,.14); padding:14px 14px 12px; min-width:0; }
+  .card { flex:1; display:flex; flex-direction:column; border:1px solid rgba(255,255,255,.72);
+    background:linear-gradient(118deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.08) 26%, rgba(255,255,255,0) 62%, rgba(255,255,255,.24) 100%), rgba(240,248,255,.3);
+    backdrop-filter:blur(22px) saturate(1.7) brightness(1.05); -webkit-backdrop-filter:blur(22px) saturate(1.7) brightness(1.05);
+    border-radius:22px; box-shadow:var(--lit), 0 1px 2px rgba(30,53,87,.1), 0 16px 40px rgba(30,53,87,.16); padding:14px 14px 12px; min-width:0; }
 
   header { display:flex; align-items:center; gap:4px; margin-bottom:8px; }
   #title { flex:1; display:flex; align-items:baseline; gap:8px; }
   #mon { font-size:30px; font-weight:900; line-height:1; letter-spacing:-.01em; }
   #yr { color:var(--dim); font-weight:500; font-variant-numeric:tabular-nums; }
   header button { width:32px; height:32px; border-radius:10px; font-size:18px; color:var(--dim); }
-  header button:hover { background:var(--hov); color:var(--ink); }
-  #today { width:auto; padding:0 10px; font-size:13px; font-weight:700; color:var(--ink); background:var(--sun); }
-  #today:hover { background:var(--sun); filter:brightness(1.04); }
+  header button:hover { background:var(--hov); color:var(--ink); box-shadow:var(--lit); }
+  #today { width:auto; padding:0 10px; font-size:13px; font-weight:700; color:var(--ink); border:1px solid rgba(255,244,200,.9);
+    background:linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 48%), linear-gradient(180deg, rgba(250,220,120,.92), rgba(240,190,60,.88));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -3px 6px rgba(190,125,0,.22), 0 4px 12px rgba(226,170,40,.3); }
+  #today:hover { filter:brightness(1.06); }
   #today[hidden] { display:none; }
 
   .grid { display:grid; grid-template-columns:repeat(7, 1fr); gap:3px; }
