@@ -5,72 +5,66 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>달력 위젯</title>
 <link rel="manifest" href="widget.webmanifest">
-<meta name="theme-color" content="#8CC8EA">
+<meta name="theme-color" content="#2b3568">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-  /* 본 달력과 같은 두 빛: 하늘 #8CC8EA + 햇살 #F2CF63, 글씨 쪽빛 #1E3557 */
-  :root { --ink:#1E3557; --dim:#5d7391; --sky:#8CC8EA; --sun:#F2CF63; --red:#C9483E; --blue:#2F6FB5;
-    --line:rgba(30,53,87,.12); --hov:rgba(255,255,255,.5);
-    --lit:inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(30,53,87,.08), inset 0 0 22px rgba(255,255,255,.16); }
+  /* 본 달력과 같은 해 질 녘 젖빛 유리. 오늘만 크림빛 등불 */
+  :root { --ink:#fff; --dim:rgba(255,255,255,.76); --navy:#1a1c47; --cream:#ffe6cc; --red:#ffb3a6; --blue:#a9dcff;
+    --line:rgba(255,255,255,.18); --hov:rgba(255,255,255,.18); --rim:rgba(255,255,255,.32); }
   * { box-sizing:border-box; }
   html, body { margin:0; min-height:100%; }
   body { color:var(--ink); font-family:"Noto Sans KR", system-ui, sans-serif; font-size:14px;
-    background:
-      radial-gradient(40% 18% at 22% 14%, rgba(255,255,255,.55), transparent 70%),
-      radial-gradient(34% 14% at 78% 30%, rgba(255,255,255,.4), transparent 70%),
-      radial-gradient(60% 20% at 50% 88%, rgba(255,255,255,.35), transparent 70%),
-      linear-gradient(#6fb0e0, #a9d4f0 45%, #dcedf8);
+    background:radial-gradient(46% 24% at 84% 40%, rgba(255,208,150,.85), rgba(255,170,120,.28) 50%, transparent 75%),
+      linear-gradient(#26448a, #6a5a96 30%, #b98291 43%, #4c4f94 47%, #2b3478 70%, #1d2560) fixed;
     min-height:100vh; padding:10px; display:flex; }
   button { font:inherit; color:inherit; cursor:pointer; border:0; background:none; }
-  button:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
-  .card { flex:1; display:flex; flex-direction:column; border:1px solid rgba(255,255,255,.72);
-    background:linear-gradient(118deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.08) 26%, rgba(255,255,255,0) 62%, rgba(255,255,255,.24) 100%), rgba(240,248,255,.3);
-    backdrop-filter:blur(22px) saturate(1.7) brightness(1.05); -webkit-backdrop-filter:blur(22px) saturate(1.7) brightness(1.05);
-    border-radius:22px; box-shadow:var(--lit), 0 1px 2px rgba(30,53,87,.1), 0 16px 40px rgba(30,53,87,.16); padding:14px 14px 12px; min-width:0; }
+  button:focus-visible { outline:2px solid var(--cream); outline-offset:2px; }
+  .card { flex:1; display:flex; flex-direction:column; border:1px solid var(--rim);
+    background:linear-gradient(135deg, rgba(255,255,255,.24), rgba(255,255,255,.06) 52%, rgba(255,255,255,.12)), rgba(58,60,122,.42);
+    backdrop-filter:blur(26px) saturate(1.35); -webkit-backdrop-filter:blur(26px) saturate(1.35);
+    border-radius:26px; box-shadow:inset 0 1px 0 rgba(255,255,255,.38), 0 18px 50px rgba(12,12,48,.30); padding:16px 14px 12px; min-width:0; }
 
-  header { display:flex; align-items:center; gap:4px; margin-bottom:8px; }
+  header { display:flex; align-items:center; gap:4px; margin:0 2px 8px 4px; }
   #title { flex:1; display:flex; align-items:baseline; gap:8px; }
-  #mon { font-size:30px; font-weight:900; line-height:1; letter-spacing:-.01em; }
-  #yr { color:var(--dim); font-weight:500; font-variant-numeric:tabular-nums; }
-  header button { width:32px; height:32px; border-radius:10px; font-size:18px; color:var(--dim); }
-  header button:hover { background:var(--hov); color:var(--ink); box-shadow:var(--lit); }
-  #today { width:auto; padding:0 10px; font-size:13px; font-weight:700; color:var(--ink); border:1px solid rgba(255,244,200,.9);
-    background:linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 48%), linear-gradient(180deg, rgba(250,220,120,.92), rgba(240,190,60,.88));
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -3px 6px rgba(190,125,0,.22), 0 4px 12px rgba(226,170,40,.3); }
-  #today:hover { filter:brightness(1.06); }
+  #mon { font-size:28px; font-weight:700; line-height:1; }
+  #yr { color:var(--dim); font-variant-numeric:tabular-nums; }
+  header button { width:32px; height:32px; border-radius:99px; font-size:18px; color:var(--dim); }
+  header button:hover { background:var(--hov); color:var(--ink); }
+  #today { width:auto; padding:0 13px; font-size:13px; font-weight:700; color:var(--navy); background:linear-gradient(135deg, #fff6ea, var(--cream) 60%, #ffd3ad); }
+  #today:hover { filter:brightness(1.05); color:var(--navy); background:linear-gradient(135deg, #fff6ea, var(--cream) 60%, #ffd3ad); }
   #today[hidden] { display:none; }
 
-  .grid { display:grid; grid-template-columns:repeat(7, 1fr); gap:3px; }
-  .dow { text-align:center; font-size:12px; font-weight:700; color:var(--dim); padding:2px 0 4px; }
+  .grid { display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; }
+  .dow { text-align:center; font-size:12px; font-weight:500; color:var(--dim); padding:2px 0 4px; }
   .dow.su { color:var(--red); } .dow.sa { color:var(--blue); }
-  .d { position:relative; aspect-ratio:1 / .92; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    font-weight:700; font-variant-numeric:tabular-nums; background:rgba(255,255,255,.55); box-shadow:0 1px 0 rgba(30,53,87,.08); }
-  .d:hover { background:#fff; }
+  .d { position:relative; aspect-ratio:1 / .92; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-weight:700; font-variant-numeric:tabular-nums; border:1px solid rgba(255,255,255,.20); background:linear-gradient(135deg, rgba(255,255,255,.22), rgba(255,255,255,.06) 60%, rgba(255,255,255,.12)); }
+  .d:hover { background:rgba(255,255,255,.28); }
   .d.out { visibility:hidden; }
-  .d.su, .d.hol { color:var(--red); } .d.sa { color:var(--blue); }
-  .d.now { background:var(--sun); color:var(--ink); }
-  .d.sel { outline:2px solid var(--blue); outline-offset:-2px; }
+  .d.su, .d.hol { background:linear-gradient(135deg, rgba(240,110,125,.62), rgba(150,40,85,.55)); } .d.sa { background:linear-gradient(135deg, rgba(90,165,240,.60), rgba(30,80,185,.55)); }
+  .d.now { color:var(--navy); background:linear-gradient(135deg, #fff6ea, var(--cream) 60%, #ffd3ad); box-shadow:0 0 18px rgba(255,205,150,.55); }
+  .d.sel { outline:2px solid #fff; outline-offset:-1px; }
   .d .dots { position:absolute; bottom:4px; display:flex; gap:2px; }
   .d .dots i { width:5px; height:5px; border-radius:2px; transform:rotate(45deg); }
 
-  .list { margin-top:12px; border-top:1px solid var(--line); padding-top:10px; flex:1; min-height:0; overflow-y:auto; }
-  h2 { margin:0 0 6px; font-size:14px; font-weight:900; }
-  h3 { margin:12px 0 6px; font-size:12.5px; font-weight:700; color:var(--dim); }
+  .list { margin-top:12px; border-top:1px solid var(--line); padding-top:10px; flex:1; min-height:0; overflow-y:auto; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.3) transparent; }
+  h2 { margin:0 0 6px; font-size:14px; font-weight:700; }
+  h3 { margin:12px 0 6px; font-size:12.5px; font-weight:500; color:var(--dim); }
   ul { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
-  li { display:flex; gap:8px; align-items:baseline; padding:5px 8px; border-radius:10px; background:rgba(255,255,255,.5); }
+  li { display:flex; gap:8px; align-items:baseline; padding:6px 10px; border-radius:12px; background:rgba(255,255,255,.12); }
   li .bar { flex:0 0 4px; align-self:stretch; border-radius:2px; }
   li .tm { flex:0 0 auto; font-size:12.5px; color:var(--dim); font-variant-numeric:tabular-nums; }
-  li .tt { flex:1; min-width:0; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  li.hol .tt { color:var(--red); font-weight:500; } li.mem .tt { color:var(--blue); font-weight:500; }
+  li .tt { flex:1; min-width:0; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  li.hol .tt { color:var(--red); } li.mem .tt { color:var(--blue); }
   .empty { color:var(--dim); font-size:13px; padding:4px 2px; }
 
   footer { margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  #open { padding:8px 12px; border-radius:10px; font-weight:700; background:rgba(255,255,255,.7); border:1px solid var(--line); }
-  #open:hover { background:#fff; }
+  #open { padding:8px 14px; border-radius:99px; font-weight:500; background:var(--hov); border:1px solid var(--rim); }
+  #open:hover { background:rgba(255,255,255,.28); }
   #note { font-size:11.5px; color:var(--dim); }
 </style>
 </head>
@@ -98,7 +92,7 @@
 import { holidaysOf } from './holidays.js';
 // 본 달력(index.html)과 같은 저장소를 읽는다: 이 기기 일정 + 마지막으로 맞춘 구글 일정
 const LS = 'calendar-2027-3d.events.v1', GLS = 'calendar-2027-3d.gcache.v1';
-const CATS = { work: '#9fb2f0', class: '#86cfb3', me: '#f4ac90', trip: '#f6d77a', imp: '#ee8a84', etc: '#a8c6de' };
+const CATS = { work: '#a9b8ff', class: '#8fe3c4', me: '#ffb79a', trip: '#ffd98a', imp: '#ff8f8a', etc: '#b9d3ec' };
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const $ = (s) => document.querySelector(s), pad = (n) => String(n).padStart(2, '0');
 const keyOf = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
