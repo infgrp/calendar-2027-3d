@@ -63,6 +63,7 @@
   .empty { color:var(--dim); font-size:13px; padding:4px 2px; }
 
   footer { margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  #add { margin-left:auto; padding:8px 14px; border-radius:99px; font-weight:700; color:var(--navy); background:linear-gradient(135deg, #fff6ea, var(--cream)); }
   #open { padding:8px 14px; border-radius:99px; font-weight:500; background:var(--hov); border:1px solid var(--rim); }
   #open:hover { background:rgba(255,255,255,.28); }
   #note { font-size:11.5px; color:var(--dim); }
@@ -85,25 +86,23 @@
   </section>
   <footer>
     <span id="note"></span>
-    <button id="open">입체 달력에서 열기</button>
+    <button id="add">＋ 일정</button><button id="open">입체 달력에서 열기</button>
   </footer>
 </main>
 <script type="module">
 import { holidaysOf } from './holidays.js';
+import { pad, toMin, hhmm, addDays, listOn, seriesOf, startAlerts } from './store.js';
 // 본 달력(index.html)과 같은 저장소를 읽는다: 이 기기 일정 + 마지막으로 맞춘 구글 일정
 const LS = 'calendar-2027-3d.events.v1', GLS = 'calendar-2027-3d.gcache.v1';
 const CATS = { work: '#a9b8ff', class: '#8fe3c4', me: '#ffb79a', trip: '#ffd98a', imp: '#ff8f8a', etc: '#b9d3ec' };
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
-const $ = (s) => document.querySelector(s), pad = (n) => String(n).padStart(2, '0');
+const $ = (s) => document.querySelector(s);
 const keyOf = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch { return {}; } };
-let EV = {}, GEV = {};
-const load = () => { EV = read(LS); GEV = read(GLS); };
-const eventsOf = (k) => [...(EV[k] || []), ...(GEV[k] || [])].sort((a, b) => (a.time || '').localeCompare(b.time || '') || a.title.localeCompare(b.title));
-const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
-const hhmm = (n) => `${pad(Math.floor(n / 60))}:${pad(n % 60)}`;
+let EV = {}, GEV = {}, series = [];
+const load = () => { EV = read(LS); GEV = read(GLS); series = seriesOf(EV); };
+const eventsOf = (k) => listOn(k, EV, GEV, series);
 const spanOf = (ev) => !ev.time ? '하루 종일' : ev.dur ? `${ev.time}–${hhmm(Math.min(1440, toMin(ev.time) + ev.dur))}` : ev.time;
-const addDays = (k, n) => { const [y, m, d] = k.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
 const todayKey = () => { const t = new Date(); return keyOf(t.getFullYear(), t.getMonth(), t.getDate()); };
 const hcache = {};
 const H = (y) => (hcache[y] ||= holidaysOf(y));
@@ -160,6 +159,7 @@ $('#prev').onclick = () => go(-1);
 $('#next').onclick = () => go(1);
 $('#today').onclick = () => { T = todayKey(); view = { y: +T.slice(0, 4), m: +T.slice(5, 7) - 1 }; sel = T; render(); };
 $('#open').onclick = () => window.open(`./?y=${sel.slice(0, 4)}&day=${sel}`, '_blank');
+$('#add').onclick = () => window.open('./?add&skip', '_blank');
 addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); });
 
 // 본 달력에서 일정을 바꾸면 바로 따라 바뀐다 (같은 저장소). 자정이 지나면 오늘을 옮긴다
@@ -172,7 +172,7 @@ if (matchMedia('(display-mode: standalone)').matches && !localStorage.getItem('c
   try { resizeTo(380, 640); localStorage.setItem('calendar-2027-3d.widgetSized', '1'); } catch {}
 }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
-load(); render();
+load(); render(); startAlerts(eventsOf);
 </script>
 </body>
 </html>

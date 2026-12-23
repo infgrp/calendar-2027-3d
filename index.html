@@ -97,6 +97,8 @@
     border-radius:14px; padding:9px 12px; font:inherit; font-size:14px; outline:none; resize:none; color-scheme:dark; }
   #pForm input::placeholder { color:rgba(255,255,255,.66); }
   #pForm input:focus, #pForm select:focus, #pForm textarea:focus { border-color:var(--cream); background:rgba(16,18,58,.40); }
+  #pForm .row > * { min-width:0; } #fRep { flex:0 0 40%; } #fRep option { color:var(--navy); background:#fff; }
+  #fUntilW { align-items:center; font-size:13px; color:var(--dim); } #fUntilW[hidden] { display:none !important; } #fUntilW span { flex:0 0 auto; padding-left:4px; }
   #pForm .tm { align-items:center; }
   #pForm .tm input { flex:1; min-width:0; }
   #pForm .tm span { color:var(--dim); }
@@ -115,10 +117,32 @@
   #btnG.off .gmark { filter:grayscale(1) brightness(1.35); }
   #btnG.busy .gmark { animation:gspin 1s linear infinite; }
   @keyframes gspin { to { transform:rotate(360deg); } }
-  #gMenu { position:fixed; top:72px; right:16px; z-index:9; display:grid; padding:7px; gap:2px; min-width:220px; background:rgba(48,50,110,.78); }
-  #gMenu[hidden] { display:none; }
-  #gMenu button { background:none; border:0; text-align:left; padding:10px 14px; border-radius:16px; font-size:14px; }
-  #gMenu button:hover { background:var(--hov); }
+  .menu { position:fixed; top:72px; right:16px; z-index:9; display:grid; padding:7px; gap:2px; min-width:220px; background:rgba(48,50,110,.78); }
+  .menu[hidden] { display:none; }
+  .menu button { background:none; border:0; text-align:left; padding:10px 14px; border-radius:16px; font-size:14px; }
+  .menu button:hover { background:var(--hov); }
+  .menu button:disabled { opacity:.45; cursor:default; background:none; }
+  .menu i { display:inline-flex; width:20px; margin-right:9px; justify-content:center; font-style:normal; vertical-align:-3px; } #btnInst svg { vertical-align:-3px; }
+  .menu small { color:var(--dim); margin-left:6px; }
+  #nav #btnToday { width:auto; padding:0 13px; }
+  #btnMore { font-weight:700; }
+
+  dialog { border:0; margin:auto; color:var(--ink); padding:22px; width:min(420px, calc(100vw - 24px)); background:linear-gradient(135deg, rgba(255,255,255,.20), rgba(255,255,255,.04) 45%, rgba(255,255,255,.08)), rgba(48,50,110,.72) !important; border:1px solid var(--rim) !important; }
+  dialog::backdrop { background:rgba(14,16,52,.36); }
+  #ask h2 { margin:0; font-size:18px; font-weight:700; } #ask p { margin:6px 0 0; font-size:13.5px; color:var(--dim); } #ask p:empty { display:none; }
+  #askB { display:grid; gap:7px; margin-top:16px; }
+  #askB button { border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.10); border-radius:16px; padding:11px 16px; text-align:left; }
+  #askB button:hover, #askB button.on { background:rgba(255,255,255,.24); } #askB button.no { border-color:transparent; background:none; color:var(--dim); text-align:center; }
+  #find { width:min(580px, calc(100vw - 24px)); margin-top:min(14vh, 120px); padding:12px; }
+  #fq { width:100%; border:0; outline:0; border-radius:18px; padding:14px 18px; font:inherit; font-size:18px; color:var(--ink); background:var(--field); }
+  #fq::placeholder { color:rgba(255,255,255,.55); }
+  #fHelp { padding:10px 14px 4px; font-size:12.5px; color:var(--dim); }
+  #fList { list-style:none; margin:0; padding:0; max-height:min(52vh, 420px); overflow-y:auto; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.3) transparent; }
+  #fList li { display:grid; grid-template-columns:5px 1fr auto; gap:2px 12px; align-items:center; padding:9px 14px 9px 10px; border-radius:16px; cursor:pointer; }
+  #fList li[aria-selected=true] { background:rgba(255,255,255,.18); }
+  #fList i { width:5px; height:30px; border-radius:9px; } #fList b { font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #fList span { font-size:13px; color:var(--dim); text-align:right; }
+  #fList li.add b { font-weight:700; } #fList li.add span { color:var(--cream); }
   #gmPriv { padding:9px 14px 7px; font-size:12.5px; color:var(--dim); border-top:1px solid var(--line); margin-top:2px; }
   .gchk { display:flex; align-items:center; gap:7px; font-size:13px; color:var(--dim); cursor:pointer; }
   .gchk input { width:auto !important; accent-color:var(--cream); }
@@ -128,6 +152,7 @@
 
   #loading { position:fixed; inset:0; display:grid; place-items:center; background:linear-gradient(#1f3672, #54467f 55%, #d99c85 85%, #3a3a74); z-index:20; font-size:14px; color:var(--dim); text-align:center; transition:opacity .8s; }
   #loading b { display:block; font-size:44px; color:var(--ink); font-weight:700; }
+  #toast button { pointer-events:auto; margin:-4px -10px -4px 10px; border:0; border-radius:99px; padding:5px 13px; font-weight:700; color:var(--navy); background:linear-gradient(135deg, #fff6ea, var(--cream)); }
   #toast { position:fixed; left:50%; top:82px; transform:translateX(-50%); padding:10px 20px; border-radius:99px; font-size:13.5px; z-index:8; opacity:0; transition:opacity .3s; pointer-events:none; background:rgba(38,40,92,.72); white-space:nowrap; max-width:calc(100vw - 24px); overflow:hidden; text-overflow:ellipsis; }
 
   @media (max-width: 1180px) { .tools .wide, .brand .nm { display:none; } }
@@ -136,7 +161,7 @@
     .brand { padding:4px; }
     .brand small { display:none; }
     #nav { margin:0 0 0 auto; }
-    #mName { min-width:96px; }
+    #mName { min-width:82px; }
     .tools { width:100%; justify-content:space-between; }
     .tools button { padding:0 10px; font-size:13.5px; }
     #hint { display:none; }
@@ -148,7 +173,10 @@
     #pForm .cats { gap:4px; justify-content:space-between; }
     .cats label { padding:4px 8px; gap:4px; font-size:12px; }
     .cats i { width:6px; height:6px; }
-    #gMenu { top:116px; right:8px; }
+    .menu { top:116px; right:8px; } #toast { top:122px; }
+    #fList li { grid-template-columns:5px 1fr; } #fList li i { grid-row:1 / 3; height:38px; } #fList li span { grid-column:2; text-align:left; } #btnUndo small { display:none; }
+    #nav button { width:36px; } #nav #btnToday { padding:0 10px; }
+    .brand button { width:28px; }
     #legal { left:0; right:0; justify-content:center; bottom:62px; font-size:11.5px; }
   }
   @media (prefers-reduced-motion: reduce) { #panel, #tip, #toast, #hint { transition:none !important; } }
@@ -167,20 +195,29 @@
     <button id="prev" aria-label="이전 달">◀</button>
     <div id="mName"><span id="mKo">1월</span><span id="mEn"></span></div>
     <button id="next" aria-label="다음 달">▶</button>
+    <button id="btnToday" title="오늘로 가기 (T)">오늘</button>
   </nav>
   <div class="tools glass">
     <button id="btnAdd" class="add" title="일정 추가 (N)">＋ 일정</button>
+    <button id="btnFind" title="말로 넣기·일정 찾기 (/)">🔍︎ <span class="wide">찾기</span></button>
     <button id="btnAll" title="열두 달 한눈에 (O)">🗓 <span class="wide">한눈에</span></button>
     <button id="btnWeek" title="요일별 한 주 보기 (W)"><span id="wkIco">▥</span> <span class="wide" id="wkLbl">주간</span></button>
-    <button id="btnWidget" title="작은 달력 위젯 창 열기">▣ <span class="wide">위젯</span></button>
-    <button id="btnSpark" class="on" title="반짝임 켜기/끄기">✨</button>
-    <button id="btnExp" title="일정 내보내기 (JSON 파일)">⬇ <span class="wide">내보내기</span></button>
-    <button id="btnImp" title="일정 가져오기 (JSON 파일)">⬆ <span class="wide">가져오기</span></button>
     <button id="btnG" title="구글 캘린더와 연결"><b class="gmark">G</b> <span class="wide" id="gLbl">구글 연결</span></button>
+    <button id="btnInst" title="이 달력을 앱으로 설치" hidden><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M8 10.5l4 4 4-4M5 19h14"/></svg> 앱 설치</button>
+    <button id="btnMore" title="더 보기" aria-label="더 보기">⋯</button>
     <input type="file" id="impFile" accept=".json,application/json" hidden>
   </div>
 </header>
-<div id="gMenu" class="glass" hidden>
+<div id="mMenu" class="glass menu" hidden>
+  <button id="btnAlert"><i>🔔︎</i><span id="alLbl">알림 꺼짐</span></button>
+  <button id="btnWidget"><i>▣</i>작은 달력 위젯 열기</button>
+  <button id="btnInst2"><i><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M8 10.5l4 4 4-4M5 19h14"/></svg></i>앱으로 설치</button>
+  <button id="btnUndo"><i><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h9a6 6 0 0 1 0 12h-3"/></svg></i>되돌리기 <small>Ctrl+Z</small></button>
+  <button id="btnExp"><i>⬇</i>일정 내보내기</button>
+  <button id="btnImp"><i>⬆</i>일정 가져오기</button>
+  <button id="btnSpark" class="on"><i>✨</i>반짝임 <span id="spLbl">켜짐</span></button>
+</div>
+<div id="gMenu" class="glass menu" hidden>
   <button id="gmSync">↻ 지금 맞추기</button>
   <button id="gmUp">⬆ 이 달력 일정 구글로 올리기</button>
   <button id="gmOff">✕ 연결 끊기</button>
@@ -188,10 +225,16 @@
 </div>
 
 <div id="chips" class="glass"></div>
-<div id="hint" class="glass">날짜를 누르면 그날 일정을 넣을 수 있어요. 끌면 돌아가고 휠로 확대돼요. ← → 는 달, Shift+← → 는 해, W 는 주간, O 는 열두 달.</div>
+<div id="hint" class="glass">날짜를 누르거나 / 를 눌러 "내일 3시 회의"처럼 쓰면 일정이 들어가요. 끌면 돌아가고 휠로 확대돼요.</div>
 <div id="legal"><a href="about.html">소개</a><a href="privacy.html">개인정보처리방침</a><a href="terms.html">이용약관</a></div>
 <div id="tip" class="glass"></div>
-<div id="toast" class="glass"></div>
+<div id="toast" class="glass" role="status"><span id="toastT"></span><button id="toastU" hidden>되돌리기</button></div>
+<dialog id="ask" class="glass" aria-labelledby="askT"><h2 id="askT"></h2><p id="askP"></p><div id="askB"></div></dialog>
+<dialog id="find" class="glass" aria-label="말로 넣기와 일정 찾기">
+  <input id="fq" placeholder="내일 3시 회의" maxlength="80" autocomplete="off" aria-label="말로 일정을 넣거나 찾기" aria-controls="fList">
+  <div id="fHelp"></div>
+  <ul id="fList" role="listbox"></ul>
+</dialog>
 
 <aside id="panel" class="glass" aria-label="하루 일정">
   <header>
@@ -202,7 +245,8 @@
   <ul id="pList"></ul>
   <form id="pForm" autocomplete="off">
     <input id="fTitle" placeholder="일정 제목" maxlength="40" required>
-    <input id="fDate" type="date" required title="날짜">
+    <div class="row"><input id="fDate" type="date" required title="날짜"><select id="fRep" title="반복" aria-label="반복"></select></div>
+    <label id="fUntilW" class="row" hidden><span>언제까지</span><input id="fUntil" type="date" title="비워 두면 계속 반복"></label>
     <div class="row tm"><input id="fTime" type="time" title="시작 시각 (비우면 하루 종일)" aria-label="시작 시각"><span>–</span><input id="fEnd" type="time" title="끝나는 시각" aria-label="끝나는 시각" disabled></div>
     <input id="fNote" placeholder="메모 (선택)" maxlength="120">
     <div class="cats" id="fCats"></div>
@@ -214,12 +258,12 @@
 <script type="module">
 import { holidaysOf } from './holidays.js';
 import { createGlass } from './glass.js';
+import { pad, toMin, hhmm, addDays, daysBetween, dowOf, dateKey, realDate, REPS, listOn, seriesOf, toRRule, parseQuick, ALERT, startAlerts } from './store.js';
 
 // ───────────────────────── 자료 ─────────────────────────
 const Y_MIN = 2000, Y_MAX = 2050, YLS = 'calendar-2027-3d.year';
 const Q = new URLSearchParams(location.search);
 const $ = (s) => document.querySelector(s);
-const pad = (n) => String(n).padStart(2, '0');
 // 처음 보여 줄 해: 주소의 ?y= → 이 기기에서 마지막으로 본 해 → 올해 (12월에는 다음 해)
 const _now = Q.get('today') ? new Date(Q.get('today') + 'T12:00:00') : new Date();
 const _okY = (y) => Number.isInteger(y) && y >= Y_MIN && y <= Y_MAX;
@@ -243,8 +287,6 @@ const CATS = [
 ];
 const catOf = (id) => CATS.find((c) => c.id === id) || CATS[5];
 // 시간 구간: 일정은 시작 시각(time)과 길이(dur, 분)로 저장한다
-const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
-const hhmm = (min) => `${pad(Math.floor(min / 60))}:${pad(min % 60)}`;
 const endOf = (ev) => hhmm(Math.min(24 * 60, toMin(ev.time) + (ev.dur || 60)));
 const spanOf = (ev) => !ev.time ? '하루 종일' : ev.dur ? `${ev.time}–${endOf(ev)}` : ev.time;
 
@@ -260,14 +302,15 @@ if (DEMO) EV = {
   '2027-01-28': [{ id: 'd8', title: '보고서 마감', time: '18:00', cat: 'imp' }],
   '2027-03-02': [{ id: 'd9', title: '입학식', time: '10:00', cat: 'class' }],
 };
-const save = () => { if (!DEMO) localStorage.setItem(LS, JSON.stringify(EV)); };
+const save = () => { series = null; if (!DEMO) localStorage.setItem(LS, JSON.stringify(EV)); };
 // 구글 캘린더에서 받아 온 일정 (마지막으로 맞춘 모습을 이 기기에 남겨 둔다. 토큰은 저장하지 않는다)
 const GLS = 'calendar-2027-3d.gcache.v1', GON = 'calendar-2027-3d.gconnected';
 let GEV = {};
 try { if (!DEMO) GEV = JSON.parse(localStorage.getItem(GLS) || '{}') || {}; } catch { GEV = {}; }
 let gTok = null, gExp = 0;   // 구글 접근 토큰은 메모리에만 (새로 고치면 다시 연결)
 const saveG = () => { if (!DEMO) localStorage.setItem(GLS, JSON.stringify(GEV)); };
-const eventsOf = (k) => [...(EV[k] || []), ...(GEV[k] || [])].sort((a, b) => (a.time || '').localeCompare(b.time || '') || a.title.localeCompare(b.title));
+let series = null;   // 반복 일정 목록 (저장할 때마다 다시 만든다)
+const eventsOf = (k) => listOn(k, EV, GEV, series ||= seriesOf(EV));
 
 // 오늘 (테스트: ?today=2027-03-15)
 const TODAY = (() => {
@@ -278,7 +321,7 @@ function yearUI() {
   const dd = Math.round((new Date(YEAR, 0, 1) - new Date(TODAY.date.getFullYear(), TODAY.date.getMonth(), TODAY.date.getDate())) / 864e5);
   $('#dday').textContent = TODAY.y < YEAR ? `${YEAR}년까지 D-${dd}` : '';
   $('#ySel').value = YEAR; $('#yPrev').disabled = YEAR <= Y_MIN; $('#yNext').disabled = YEAR >= Y_MAX;
-  $('#fDate').min = `${YEAR}-01-01`; $('#fDate').max = `${YEAR}-12-31`;
+  $('#fDate').min = `${Y_MIN}-01-01`; $('#fDate').max = `${Y_MAX}-12-31`;
   document.title = `${YEAR} 입체 달력`; const l = $('#ldY'); if (l) l.textContent = YEAR;
 }
 $('#ySel').innerHTML = Array.from({ length: Y_MAX - Y_MIN + 1 }, (_, i) => `<option value="${Y_MIN + i}">${Y_MIN + i}</option>`).join('');
@@ -392,9 +435,10 @@ function dropMonth(mi, wait = 0.15) {
 function refreshGems(k) {
   weekDirty = true;
   const cell = cells[k]; if (!cell) return;
+  const list = eventsOf(k), sig = list.map((e) => e.cat).join(); if (cell.userData.sig === sig) return; cell.userData.sig = sig;   // 보석이 그대로면 건너뛴다
   const gg = cell.userData.gems;
   for (const m of gg.getChildMeshes()) { const i = gemsAll.indexOf(m); if (i >= 0) gemsAll.splice(i, 1); m.own?.(); m.dispose(); }
-  const list = eventsOf(k), n = Math.min(list.length, 4);
+  const n = Math.min(list.length, 4);
   for (let i = 0; i < n; i++) {
     const c = catOf(list[i].cat), m = GL.gem(c.id, c.color); m.parent = gg;
     m.position.set((i - (n - 1) / 2) * .215, .43, .50); m.ph = Math.random() * 6; gemsAll.push(m);
@@ -420,7 +464,7 @@ function buildCards(k) {
   if (u.hol) items.push({ color: '#ffb3a6', top: '공휴일', title: u.hol, side: '' });
   if (u.mem) items.push({ color: '#a9dcff', top: '기념일', title: u.mem, side: '' });
   const list = eventsOf(k);
-  for (const ev of list.slice(0, 7)) { const c = catOf(ev.cat); items.push({ color: c.color, top: spanOf(ev), title: ev.title, side: c.name + (ev.g ? ' · 구글' : '') + (ev.note ? ' · 메모' : ''), id: ev.id }); }
+  for (const ev of list.slice(0, 7)) { const c = catOf(ev.cat); items.push({ color: c.color, top: spanOf(ev), title: ev.title, side: c.name + (ev.rep ? ' · ' + REPS[ev.rep] : '') + (ev.g ? ' · 구글' : '') + (ev.note ? ' · 메모' : ''), id: ev.id }); }
   if (list.length > 7) items.push({ color: '#c9d6ff', top: '', title: `그 밖에 ${list.length - 7}개 더`, side: '' });
   if (!list.length) items.push({ color: '#c9d6ff', top: '일정 없음', title: innerWidth < 760 ? '아래 창에서 추가해 보세요' : '오른쪽 창에서 추가해 보세요', side: '', ghost: true });
   const n = items.length, gap = 0.78;
@@ -543,7 +587,7 @@ function renderPanel() {
     const tx = document.createElement('div'); tx.className = 'txt';
     const t1 = document.createElement('div'); t1.className = 't1'; t1.textContent = ev.title;
     if (ev.g) { const gt = document.createElement('span'); gt.className = 'gtag'; gt.textContent = '구글'; t1.append(gt); }
-    const t2 = document.createElement('div'); t2.className = 't2'; t2.textContent = `${spanOf(ev)} · ${c.name}` + (ev.note ? `\n${ev.note}` : '');
+    const t2 = document.createElement('div'); t2.className = 't2'; t2.textContent = `${spanOf(ev)} · ${c.name}${ev.rep ? ' · ' + REPS[ev.rep] + (ev.until ? ` (${+ev.until.slice(5, 7)}/${+ev.until.slice(8)}까지)` : '') : ''}` + (ev.note ? `\n${ev.note}` : '');
     tx.append(t1, t2);
     const act = document.createElement('div'); act.className = 'act';
     const be = document.createElement('button'); be.textContent = '✎'; be.title = '고치기'; be.onclick = () => startEdit(ev.id);
@@ -553,72 +597,134 @@ function renderPanel() {
 }
 function startEdit(id) {
   if (!sel) return; const ev = findEv(sel.userData.key, id); if (!ev) return;
-  editId = id; $('#fDate').value = sel.userData.key; $('#fTitle').value = ev.title; $('#fTime').value = ev.time || ''; $('#fEnd').value = ev.time ? endOf(ev) : ''; $('#fNote').value = ev.note || ''; endUI();
+  editId = id; $('#fDate').value = sel.userData.key; $('#fTitle').value = ev.title; $('#fTime').value = ev.time || ''; $('#fEnd').value = ev.time ? endOf(ev) : ''; $('#fNote').value = ev.note || ''; $('#fRep').value = ev.rep || ''; $('#fUntil').value = ev.until || ''; $('#fRep').disabled = !!ev.rid; repUI(); endUI();
   const r = $(`#fCats input[value="${ev.cat}"]`); if (r) r.checked = true;
   $('#fSubmit').textContent = '✓ 고친 내용 저장'; $('#fCancel').hidden = false; gFormUI(); renderPanel(); $('#fTitle').focus();
-  if (ev.multi) toast('여러 날 이어지는 구글 일정은 제목·메모·종류만 고쳐져요');
+  if (ev.multi) toast('여러 날 이어지는 구글 일정은 제목·메모·종류만 고쳐져요'); else if (ev.rid) toast('구글 반복 일정은 이 날 것만 고쳐져요');
 }
 function cancelEdit() {
   editId = null; $('#pForm').reset(); $('#fCats input').checked = true; if (sel) $('#fDate').value = sel.userData.key;
-  $('#fSubmit').textContent = '＋ 일정 추가'; $('#fCancel').hidden = true; $('#fG').checked = true; endUI(); gFormUI();
+  $('#fSubmit').textContent = '＋ 일정 추가'; $('#fCancel').hidden = true; $('#fG').checked = true; $('#fRep').disabled = false; repUI(); endUI(); gFormUI();
 }
+const repUI = () => { $('#fUntilW').hidden = !$('#fRep').value; if (!$('#fRep').value) $('#fUntil').value = ''; };
 const findEv = (k, id) => eventsOf(k).find((e) => e.id === id);
+
+// 되돌리기: 이 기기 일정은 바꾸기 전 모습을, 구글 일정은 되돌리는 요청을 쌓아 둔다
+const undos = [];
+const pushUndo = (fn) => { undos.push(fn); if (undos.length > 20) undos.shift(); $('#btnUndo').disabled = false; };
+async function undo() {
+  const fn = undos.pop(); $('#btnUndo').disabled = !undos.length; if (!fn) { toast('되돌릴 것이 없어요'); return; }
+  try { if (await fn() !== false) toast('되돌렸어요'); } catch (err) { gErr(err); }
+}
+function refreshAll() {   // 일정이 바뀐 뒤 달력·카드·하루 창·주간을 모두 새로 맞춘다
+  weekDirty = true; for (const k in cells) refreshGems(k);
+  if (sel) { if (mode !== 'week') buildCards(sel.userData.key); renderPanel(); } badge();
+}
+function local(fn, msg) {   // 이 기기 일정 바꾸기 한 번: 저장 → 화면 → 되돌리기 준비
+  const before = JSON.stringify(EV); fn(); for (const k of Object.keys(EV)) if (!EV[k].length) delete EV[k];
+  save(); refreshAll(); pushUndo(() => { EV = JSON.parse(before); cancelEdit(); save(); refreshAll(); }); if (msg) toast(msg, true);
+}
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const put = (k, ev) => (EV[k] ||= []).push(ev);
+const take = (k, id) => { const ev = (EV[k] || []).find((x) => x.id === id); if (ev) EV[k] = EV[k].filter((x) => x !== ev); return ev; };
+function cut(ev, k, scope) {   // 이 기기 일정을 뗀다. 반복이면 one 그날만 / from 그날부터 / all 전부
+  if (!ev.base) return take(k, ev.id);
+  if (scope === 'all' || (scope === 'from' && k === ev.from)) return take(ev.from, ev.base);
+  const b = (EV[ev.from] || []).find((x) => x.id === ev.base); if (!b) return null;
+  if (scope === 'from') b.until = addDays(k, -1); else (b.ex ||= []).push(k); return b;
+}
+const askScope = (verb) => ask(`반복되는 일정이에요`, `어디까지 ${verb}?`, [['one', '이 날만'], ['from', '이 날부터 모두'], ['all', '반복 전체']]);
+function ask(title, text, opts, now) {   // 고르기 창. 닫으면 null
+  const d = $('#ask'), box = $('#askB'); $('#askT').textContent = title; $('#askP').textContent = text; box.textContent = '';
+  return new Promise((res) => {
+    let val = null;
+    for (const [v, s] of [...opts, [null, '취소']]) { const b = document.createElement('button'); b.textContent = s; b.className = v === null ? 'no' : v === now ? 'on' : ''; b.onclick = () => { val = v; d.close(); }; box.append(b); }
+    d.onclose = () => res(val); d.onclick = (e) => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); } };
+    d.showModal();
+  });
+}
+// 구글 일정 고치기: 고치기 전 모습을 받아 두었다가 되돌리기에 쓴다
+const G_KEEP = ['summary', 'description', 'start', 'end', 'extendedProperties'];
+async function gPatch(gid, body) {
+  const url = `${G_API}/${encodeURIComponent(gid)}`, old = await gFetch(url), back = {}, none = { date: null, dateTime: null, timeZone: null };
+  await gFetch(url, { method: 'PATCH', body: JSON.stringify(body) });
+  for (const f of G_KEEP) if (f in body) back[f] = f === 'start' || f === 'end' ? { ...none, ...old?.[f] } : old?.[f] ?? (f === 'extendedProperties' ? { private: { cal3dCat: null } } : '');
+  if (body.recurrence) back.recurrence = old?.recurrence || [];
+  pushUndo(async () => { await gFetch(url, { method: 'PATCH', body: JSON.stringify(back) }); await gSync(true); });
+}
+async function gInsert(data, k) {
+  const ge = await gFetch(G_API, { method: 'POST', body: JSON.stringify(toG(data, k)) });
+  return async () => { await gFetch(`${G_API}/${encodeURIComponent(ge.id)}`, { method: 'DELETE' }); await gSync(true); };
+}
 async function delEvent(id) {
   const k = sel.userData.key, ev = findEv(k, id); if (!ev) return;
   if (ev.g) {
-    if (ev.multi && !confirm(`'${ev.title}' 은(는) 여러 날 이어지는 구글 일정이에요. 모든 날에서 지울까요?`)) return;
-    try { await gFetch(`${G_API}/${encodeURIComponent(ev.gid)}`, { method: 'DELETE' }); } catch (err) { gErr(err); return; }
-    dropG(ev.gid); if (editId === id) cancelEdit(); toast('구글 캘린더에서 지웠어요'); return;
+    let gid = ev.gid;
+    if (ev.rid) { const s = await ask('구글 반복 일정이에요', '어디까지 지울까요?', [['one', '이 날만'], ['all', '반복 전체']]); if (!s) return; if (s === 'all') gid = ev.rid; }
+    else if (ev.multi && !await ask(`'${ev.title}'`, '여러 날 이어지는 구글 일정이에요. 모든 날에서 지워집니다.', [['all', '모두 지우기']])) return;
+    const url = `${G_API}/${encodeURIComponent(gid)}`;
+    try { await gFetch(url, { method: 'DELETE' }); } catch (err) { gErr(err); return; }
+    pushUndo(async () => {   // 지운 구글 일정은 상태를 '확정'으로 돌려 되살린다
+      await gFetch(url, { method: 'PATCH', body: JSON.stringify({ status: 'confirmed' }) }); await gSync(true);
+      if (!Object.values(GEV).some((l) => l.some((e) => e.gid === gid || e.rid === gid))) { toast('구글에서 되살리지 못했어요. 구글 캘린더 휴지통을 봐 주세요'); return false; }
+    });
+    dropG(gid); if (editId === id) cancelEdit(); toast('구글 캘린더에서 지웠어요', true); return;
   }
-  EV[k] = (EV[k] || []).filter((e) => e.id !== id); if (!EV[k].length) delete EV[k];
-  save(); if (editId === id) cancelEdit(); afterChange(k); toast('일정을 지웠어요');
+  const scope = ev.base ? await askScope('지울까요') : 'all'; if (!scope) return;
+  if (editId === id) cancelEdit();
+  local(() => cut(ev, k, scope), '일정을 지웠어요');
 }
-function afterChange(k) { refreshGems(k); if (sel && sel.userData.key === k) { if (mode !== 'week') buildCards(k); renderPanel(); } }
 $('#pForm').addEventListener('submit', async (e) => {
   e.preventDefault(); if (!sel) return;
   const title = $('#fTitle').value.trim(); if (!title) return;
-  const k = $('#fDate').value, from = sel.userData.key;
-  if (!cells[k]) { toast(`${YEAR}년 날짜를 골라 주세요`); return; }
-  const cat = $('#fCats input:checked')?.value || 'etc';
+  let k = $('#fDate').value; const k0 = k, from = sel.userData.key;
+  if (!realDate(k) || !_okY(+k.slice(0, 4))) { toast(`${Y_MIN}~${Y_MAX}년 날짜를 골라 주세요`); return; }
+  const cat = $('#fCats input:checked')?.value || 'etc', rep = $('#fRep').value, until = $('#fUntil').value;
   const data = { title, time: $('#fTime').value, note: $('#fNote').value.trim(), cat };
   if (data.time) {
     const e2 = $('#fEnd').value, dur = e2 ? (e2 === '00:00' ? 24 * 60 : toMin(e2)) - toMin(data.time) : 60;
     if (dur <= 0) { toast('끝나는 시각은 시작보다 늦어야 해요'); $('#fEnd').focus(); return; }
     data.dur = dur;
   }
-  const old0 = editId ? findEv(from, editId) : null;
-  if (old0?.g || (gTok && !$('#fGWrap').hidden && $('#fG').checked)) {   // 구글 캘린더 쪽으로 저장
-    const btn = $('#fSubmit'); btn.disabled = true;
-    try {
-      if (old0?.g) {
-        const body = old0.multi ? { summary: title, description: data.note, extendedProperties: { private: { cal3dCat: cat } } } : toG(data, k);
-        await gFetch(`${G_API}/${encodeURIComponent(old0.gid)}`, { method: 'PATCH', body: JSON.stringify(body) });
-      } else {
-        await gFetch(G_API, { method: 'POST', body: JSON.stringify(toG(data, k)) });
-        if (old0) { EV[from] = (EV[from] || []).filter((x) => x.id !== old0.id); if (!EV[from].length) delete EV[from]; save(); }
-      }
-      await gSync(true);
-    } catch (err) { gErr(err); btn.disabled = false; return; }
-    btn.disabled = false;
-    toast(old0?.g ? '구글 일정을 고쳤어요' : old0 ? '구글 캘린더로 옮겼어요 ✨' : '구글 캘린더에 넣었어요 ✨');
-    const to = old0?.multi ? from : k; editId = null;
-    if (to !== from) openDay(to);
-    cancelEdit(); afterChange(to); burst(cells[to]); return;
+  const old = editId ? findEv(from, editId) : null;
+  if (rep && !old?.rid) {
+    if (rep === 'wday') while (!(dowOf(k) % 6)) k = addDays(k, 1);   // 평일 반복은 평일에 시작한다
+    if (until && until < k) { toast('반복이 끝나는 날은 시작하는 날보다 늦어야 해요'); $('#fUntil').focus(); return; }
+    data.rep = rep; if (until) data.until = until;
   }
-  EV[k] ||= [];
-  if (editId) {
-    const old = (EV[from] || []).find((x) => x.id === editId);
-    if (old) {
-      delete old.dur; Object.assign(old, data);
-      if (k !== from) { EV[from] = EV[from].filter((x) => x !== old); if (!EV[from].length) delete EV[from]; EV[k].push(old); }
-    }
-    toast(k !== from ? '날짜를 옮겨 고쳤어요' : '고쳤어요');
-  } else { EV[k].push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...data }); toast('일정을 넣었어요 ✨'); }
-  if (!EV[k].length) delete EV[k];
-  save(); editId = null; refreshGems(from);
-  if (k !== from) { openDay(k); refreshGems(k); }
-  cancelEdit(); afterChange(k); burst(cells[k]);
+  const scope = old?.base ? await askScope('고칠까요') : 'all'; if (!scope) return; if (scope === 'one') k = k0;
+  const btn = $('#fSubmit'), toGoogle = old?.g || (gTok && !$('#fGWrap').hidden && $('#fG').checked);
+  btn.disabled = true;
+  try { if (await store(data, k, old, from, scope, toGoogle) === false) return; } catch (err) { gErr(err); return; } finally { btn.disabled = false; }
+  const to = old?.multi ? from : k; editId = null; cancelEdit(); if (to !== from) goDay(to); else renderPanel(); if (cells[to]) burst(cells[to]);
 });
+// 일정 하나를 넣거나(old 없음) 고친다
+async function store(data, k, old, from, scope, toGoogle) {
+  if (scope === 'one') { delete data.rep; delete data.until; }
+  if (old?.g) {
+    const body = old.multi ? { extendedProperties: { private: { cal3dCat: data.cat } } } : toG(data, k);
+    body.summary = data.title; body.description = data.note;
+    if (data.title === old.title) delete body.summary; if (data.note === old.note) delete body.description;   // 안 바꾼 긴 제목·설명이 잘리지 않게
+    await gPatch(old.gid, body); await gSync(true); toast('구글 일정을 고쳤어요', true); return;
+  }
+  let at = k;   // 저장할 날: 반복 전체를 고치면 시작하는 날을 같은 만큼 옮긴다
+  const ex = (old?.ex || []).filter((x) => scope !== 'from' || x > from), shift = old?.base ? daysBetween(from, k) : 0;
+  if (old?.base && scope === 'all' && data.rep) at = addDays(old.from, shift);
+  if (data.rep && scope !== 'one' && ex.length) data.ex = ex.map((x) => addDays(x, shift));
+  if (toGoogle) {
+    const back = await gInsert(data, at), before = JSON.stringify(EV);
+    if (old) { cut(old, from, scope); for (const x of Object.keys(EV)) if (!EV[x].length) delete EV[x]; save(); }
+    await gSync(true); refreshAll();
+    pushUndo(async () => { await back(); if (old) { EV = JSON.parse(before); save(); refreshAll(); } });
+    toast(old ? '구글 캘린더로 옮겼어요 ✨' : '구글 캘린더에 넣었어요 ✨', true); return;
+  }
+  local(() => { const cutted = old && cut(old, from, scope); put(at, { id: old && scope === 'all' && cutted ? cutted.id : newId(), ...data }); },
+    !old ? '일정을 넣었어요 ✨' : k !== from ? '날짜를 옮겨 고쳤어요' : '고쳤어요');
+}
+function goDay(k) {   // 다른 해여도 그날로 간다
+  if (+k.slice(0, 4) !== YEAR) setYear(+k.slice(0, 4), mode === 'week' ? sundayOf(k) : undefined);
+  if (mode === 'overview') mode = 'month'; openDay(k);
+}
 function quickAdd() {
   const k = sel ? sel.userData.key : mode === 'week' ? (weekKeys().find((x) => x === TODAY.key) || weekKeys().find((x) => cells[x])) : TODAY.y === YEAR ? TODAY.key : keyOf(cur, 1);
   if (!sel || sel.userData.key !== k) openDay(k);
@@ -635,12 +741,15 @@ $('#fTime').addEventListener('change', () => {
   $('#fEnd').disabled = false; $('#fEnd').value = hhmm(Math.min(23 * 60 + 59, toMin(st) + fDur));
 });
 $('#fEnd').addEventListener('change', endUI);
+$('#fRep').innerHTML = '<option value="">반복 안 함</option>' + Object.entries(REPS).map(([v, s]) => `<option value="${v}">${s}</option>`).join('');
+$('#fRep').onchange = repUI;
 $('#pClose').onclick = () => closeDay();
 $('#fCats').innerHTML = CATS.map((c, i) => `<label style="--c:${c.color}"><input type="radio" name="cat" value="${c.id}"${i ? '' : ' checked'}><i style="background:${c.color}"></i><span>${c.name}</span></label>`).join('');
 
 function burst(cell) { if (mode === 'week' || STILL) return; for (let i = 0; i < 14; i++) setTimeout(() => sparkAt(cell, (Math.random() - .5) * 1.1, (Math.random() - .5) * 1.1, .55 + Math.random() * .3, .7, .7), i * 35); }
 let toastT;
-function toast(s) { const t = $('#toast'); t.textContent = s; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => (t.style.opacity = 0), 1600); }
+function toast(s, canUndo = false) { const t = $('#toast'); $('#toastT').textContent = s; $('#toastU').hidden = !canUndo; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => { t.style.opacity = 0; $('#toastU').hidden = true; }, canUndo ? 6000 : Math.max(1800, s.length * 90)); }
+$('#toastU').onclick = $('#btnUndo').onclick = () => { $('#mMenu').hidden = true; undo(); }; $('#btnUndo').disabled = true;
 
 // ───────────────────────── 내보내기 · 가져오기 ─────────────────────────
 $('#btnExp').onclick = () => {
@@ -651,17 +760,17 @@ $('#btnImp').onclick = () => $('#impFile').click();
 $('#impFile').onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
   try {
-    const j = JSON.parse(await f.text()); const src = j.events || j; let n = 0;
+    const j = JSON.parse(await f.text()); const src = j.events || j; let n = 0; const before = JSON.stringify(EV);
     for (const [k, list] of Object.entries(src)) {
       if (!/^\d{4}-\d\d-\d\d$/.test(k) || !_okY(+k.slice(0, 4)) || !Array.isArray(list)) continue;
       EV[k] ||= [];
       for (const ev of list) {
         if (!ev || typeof ev.title !== 'string' || EV[k].some((x) => x.id === ev.id)) continue;
-        EV[k].push({ id: String(ev.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), title: ev.title.slice(0, 40), time: /^\d\d:\d\d$/.test(ev.time) ? ev.time : '', ...(/^\d\d:\d\d$/.test(ev.time) && ev.dur > 0 && ev.dur <= 1440 ? { dur: Math.round(ev.dur) } : {}), note: String(ev.note || '').slice(0, 120), cat: catOf(ev.cat).id }); n++;
+        EV[k].push({ id: String(ev.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), title: ev.title.slice(0, 40), time: /^\d\d:\d\d$/.test(ev.time) ? ev.time : '', ...(/^\d\d:\d\d$/.test(ev.time) && ev.dur > 0 && ev.dur <= 1440 ? { dur: Math.round(ev.dur) } : {}), note: String(ev.note || '').slice(0, 120), cat: catOf(ev.cat).id, ...(REPS[ev.rep] ? { rep: ev.rep, ...(realDate(String(ev.until)) ? { until: ev.until } : {}), ...(Array.isArray(ev.ex) ? { ex: ev.ex.filter((x) => realDate(String(x))) } : {}) } : {}) }); n++;
       }
-      refreshGems(k);
+      if (!EV[k].length) delete EV[k];
     }
-    save(); if (sel) afterChange(sel.userData.key); toast(`일정 ${n}개를 가져왔어요`);
+    save(); refreshAll(); if (n) pushUndo(() => { EV = JSON.parse(before); save(); refreshAll(); }); toast(`일정 ${n}개를 가져왔어요`, n > 0);
   } catch { toast('파일을 읽지 못했어요'); }
   e.target.value = '';
 };
@@ -711,12 +820,11 @@ function gErr(e) {
 // 날짜·시간은 모두 서울 시간으로 맞춘다
 const seoulFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 function seoulOf(iso) { const p = Object.fromEntries(seoulFmt.formatToParts(new Date(iso)).map((x) => [x.type, x.value])); return { key: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` }; }
-function addDays(k, n) { const [y, m, d] = k.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1, d + n)); return t.toISOString().slice(0, 10); }
 const plain = (h) => String(h || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
 function fromG(ge) {   // 구글 일정 하나 → [날짜, 달력 일정] 목록 (여러 날 하루 종일 일정은 날마다 펼친다)
   if (ge.status === 'cancelled' || !ge.start) return [];
-  const base = { gid: ge.id, g: true, title: (plain(ge.summary) || '(제목 없음)').slice(0, 40), note: plain(ge.description).slice(0, 120), cat: catOf(ge.extendedProperties?.private?.cal3dCat).id };
+  const base = { gid: ge.id, ...(ge.recurringEventId ? { rid: ge.recurringEventId } : {}), g: true, title: (plain(ge.summary) || '(제목 없음)').slice(0, 40), note: plain(ge.description).slice(0, 120), cat: catOf(ge.extendedProperties?.private?.cal3dCat).id };
   if (ge.start.date) {
     const s = ge.start.date, e = ge.end?.date || addDays(s, 1), multi = e > addDays(s, 1), out = [];
     for (let k = s, i = 0; k < e && i < 400; k = addDays(k, 1), i++) if (cells[k]) out.push([k, { ...base, id: `g:${ge.id}:${k}`, time: '', multi }]);
@@ -732,6 +840,7 @@ function toG(d, k, dur = d.dur || 60) {   // 달력 일정 → 구글 일정 본
     body.start = { dateTime: st.toISOString(), timeZone: 'Asia/Seoul', date: null };
     body.end = { dateTime: new Date(+st + dur * 60000).toISOString(), timeZone: 'Asia/Seoul', date: null };
   } else { body.start = { date: k, dateTime: null, timeZone: null }; body.end = { date: addDays(k, 1), dateTime: null, timeZone: null }; }
+  const rr = toRRule(d, k); if (rr) body.recurrence = rr;
   return body;
 }
 
@@ -757,7 +866,7 @@ async function gSync(quiet) {
   finally { if (my === gSeq) { gBusy = false; updG(); } }
 }
 function dropG(gid) {   // 지운 구글 일정을 화면에서 바로 뺀다
-  for (const k of Object.keys(GEV)) { const n = GEV[k].length; GEV[k] = GEV[k].filter((e) => e.gid !== gid); if (GEV[k].length !== n) { if (!GEV[k].length) delete GEV[k]; refreshGems(k); } }
+  for (const k of Object.keys(GEV)) { const n = GEV[k].length; GEV[k] = GEV[k].filter((e) => e.gid !== gid && e.rid !== gid); if (GEV[k].length !== n) { if (!GEV[k].length) delete GEV[k]; refreshGems(k); } }
   saveG(); if (sel) { if (mode !== 'week') buildCards(sel.userData.key); renderPanel(); }
 }
 function updG() {
@@ -781,7 +890,7 @@ $('#btnG').onclick = async (e) => {
   if (gTok && Date.now() < gExp) { $('#gMenu').hidden = !$('#gMenu').hidden; return; }
   if (await gConnect(localStorage.getItem(GON) === '1' ? '' : 'consent')) { try { await gSync(false); } catch {} }
 };
-addEventListener('pointerdown', (e) => { if (!e.target.closest('#gMenu,#btnG')) $('#gMenu').hidden = true; });
+addEventListener('pointerdown', (e) => { if (!e.target.closest('#gMenu,#btnG')) $('#gMenu').hidden = true; if (!e.target.closest('#mMenu,#btnMore')) $('#mMenu').hidden = true; });
 $('#gmSync').onclick = async () => { $('#gMenu').hidden = true; try { await gSync(false); } catch {} };
 $('#gmUp').onclick = async () => {
   $('#gMenu').hidden = true;
@@ -794,7 +903,7 @@ $('#gmUp').onclick = async () => {
     catch (err) { gErr(err); break; }
     EV[k] = EV[k].filter((x) => x !== ev); if (!EV[k].length) delete EV[k]; n++;
   }
-  save(); gBusy = false;
+  save(); gBusy = false; undos.length = 0; $('#btnUndo').disabled = true;
   try { await gSync(true); } catch {}
   toast(`${n}개를 구글 캘린더로 올렸어요`);
 };
@@ -974,15 +1083,16 @@ async function moveEvent(k, id, nk, nt) {
   if (ev.g) {
     if (ev.multi) { toast('여러 날 이어지는 구글 일정은 끌어서 옮길 수 없어요'); buildWeek(false); return; }
     try {
-      await gFetch(`${G_API}/${encodeURIComponent(ev.gid)}`, { method: 'PATCH', body: JSON.stringify(toG({ title: ev.title, note: ev.note, cat: ev.cat, time: nt }, nk, ev.dur || 60)) });
-      await gSync(true); toast(msg);
+      const { start, end } = toG({ time: nt }, nk, ev.dur || 60); await gPatch(ev.gid, { start, end });   // 날짜·시각만 보내 설명은 건드리지 않는다
+      await gSync(true); toast(msg, true);
     } catch (err) { gErr(err); buildWeek(false); }
     return;
   }
-  EV[k] = (EV[k] || []).filter((x) => x !== ev); if (!EV[k].length) delete EV[k];
-  ev.time = nt; (EV[nk] ||= []).push(ev); save(); refreshGems(k); refreshGems(nk);
-  if (sel && (sel.userData.key === k || sel.userData.key === nk)) openDay(nk);
-  toast(msg); burst(cells[nk]);
+  const scope = ev.base ? await askScope('옮길까요') : 'all'; if (!scope) { buildWeek(false); return; }
+  const { title, note, cat, dur, rep, until } = ev, data = { title, note, cat, time: nt, ...(nt && dur ? { dur } : {}), ...(rep ? { rep, ...(until ? { until } : {}) } : {}) };
+  if (scope !== 'one' && rep === 'wday' && !(dowOf(nk) % 6)) { toast('평일 반복은 주말로 옮길 수 없어요'); buildWeek(false); return; }
+  await store(data, nk, ev, k, scope, false); toast(msg, true);
+  if (sel && (sel.userData.key === k || sel.userData.key === nk)) openDay(nk); burst(cells[nk]);
 }
 $('#btnWeek').onclick = () => (mode === 'week' ? goMonth(cur) : enterWeek());
 // ───────────────────────── 조작 ─────────────────────────
@@ -994,11 +1104,16 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 $('#yPrev').onclick = () => setYear(YEAR - 1);
 $('#yNext').onclick = () => setYear(YEAR + 1);
 $('#ySel').onchange = (e) => { setYear(+e.target.value); e.target.blur(); };
-$('#btnSpark').onclick = (e) => { sparkleOn = !sparkleOn; e.currentTarget.classList.toggle('on', sparkleOn); };
+$('#btnSpark').onclick = (e) => { sparkleOn = !sparkleOn; sparkUI(); };
+const sparkUI = () => { $('#btnSpark').classList.toggle('on', sparkleOn); $('#spLbl').textContent = sparkleOn ? '켜짐' : '꺼짐'; }; sparkUI();
 $('#chips').innerHTML = Array.from({ length: 12 }, (_, i) => `<button>${i + 1}</button>`).join('');
 [...$('#chips').children].forEach((b, i) => (b.onclick = () => goMonth(i)));
 addEventListener('keydown', (e) => {
+  if (document.querySelector('dialog[open]')) return;
   if (e.target.closest('input,textarea,select')) return;
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+  if (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); openFind(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) setYear(YEAR + (e.key === 'ArrowLeft' ? -1 : 1));
   else if (e.key === 'ArrowLeft') mode === 'week' ? shiftWeek(-1) : goMonth(cur - 1);
   else if (e.key === 'ArrowRight') mode === 'week' ? shiftWeek(1) : goMonth(cur + 1);
@@ -1006,7 +1121,112 @@ addEventListener('keydown', (e) => {
   else if (e.key === 'w' || e.key === 'W') mode === 'week' ? goMonth(cur) : enterWeek();
   else if (e.key === 'o' || e.key === 'O') setOverview(mode !== 'overview');
   else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); quickAdd(); }
+  else if (e.key === 't' || e.key === 'T') goToday();
 });
+
+// ───────────────────────── 오늘 · 말로 넣기와 찾기 ─────────────────────────
+function goToday() {
+  if (TODAY.y !== YEAR) { if (!_okY(TODAY.y)) return; setYear(TODAY.y, mode === 'week' ? sundayOf(TODAY.key) : undefined); if (mode === 'week') return; }
+  if (mode === 'week') { wkStart = sundayOf(TODAY.key); cur = TODAY.m; turnTo(cur); buildWeek(); updateUI(); if (sel) openDay(TODAY.key); return; }
+  if (mode === 'day') { openDay(TODAY.key); return; }
+  goMonth(TODAY.m); if (cells[TODAY.key]) burst(cells[TODAY.key]);
+}
+$('#btnToday').onclick = goToday;
+const dayText = (k) => `${+k.slice(0, 4) === TODAY.y ? '' : k.slice(0, 4) + '년 '}${+k.slice(5, 7)}월 ${+k.slice(8)}일 (${DOW[dowOf(k)]})`;
+let fRows = [], fSel = 0;
+function openFind(text = '') { $('#mMenu').hidden = $('#gMenu').hidden = true; $('#fq').value = text; findUI(); if (!$('#find').open) $('#find').showModal(); $('#fq').focus(); }
+function searchEvents(q) {   // 제목·메모에 들어 있는 일정과 공휴일. 반복 일정은 다가오는 날 하나만
+  const t = TODAY.key, has = (ev) => (ev.title + ' ' + (ev.note || '')).toLowerCase().includes(q), out = [];
+  for (const [k, l] of [...Object.entries(EV), ...Object.entries(GEV)]) for (const ev of l) {
+    if (!has(ev)) continue; let at = k;
+    if (ev.rep) { for (let i = 0, d = k > t ? k : t; i < 800; i++, d = addDays(d, 1)) { const o = eventsOf(d).find((x) => x.base === ev.id); if (o) { at = d; break; } if (ev.until && d > ev.until) break; } }
+    out.push({ kind: 'ev', k: at, ev });
+  }
+  if (q) for (const y of [TODAY.y, TODAY.y + 1]) { if (!_okY(y)) continue; const { hol, mem } = holidaysOf(y); for (const [k, s] of [...Object.entries(hol), ...Object.entries(mem)]) if (s.includes(q)) out.push({ kind: 'hol', k, ev: { title: s, time: '', cat: 'imp' } }); }
+  const seen = new Set();   // 구글 반복 일정은 가까운 것 하나만
+  return out.sort((a, b) => (a.k < t) - (b.k < t) || (a.k < t ? b.k.localeCompare(a.k) : a.k.localeCompare(b.k)) || (a.ev.time || '').localeCompare(b.ev.time || ''))
+    .filter((r) => { const id = r.ev.rid; if (!id) return true; if (seen.has(id)) return false; seen.add(id); return true; }).slice(0, 40);
+}
+function findUI() {
+  const text = $('#fq').value.trim(), ul = $('#fList'); fRows = []; let hit = false;
+  if (text) {
+    const p = parseQuick(text, TODAY.key), found = searchEvents(text.toLowerCase()); hit = p.hit;
+    if (p.title && _okY(+p.key.slice(0, 4))) fRows.push({ kind: 'add', k: p.key, ev: p });
+    fRows = p.hit ? [...fRows, ...found] : [...found, ...fRows];   // 날짜나 시각이 들어 있으면 넣기를, 아니면 찾은 일정을 먼저
+  } else fRows = searchEvents('').filter((r) => r.k >= TODAY.key).slice(0, 6);
+  $('#fHelp').textContent = !text ? (fRows.length ? '다가오는 일정이에요. "내일 3시 회의", "매주 금요일 10시 교과 모임"처럼 쓰면 바로 넣을 수 있어요.' : '"내일 3시 회의", "매주 금요일 10시 교과 모임"처럼 쓰면 바로 넣고, 낱말만 쓰면 찾아요.')
+    : !fRows.length ? '제목도 함께 적어 주세요. 예: 내일 3시 회의' : hit ? 'Enter 를 치거나 아래 줄을 누르면 넣어요.' : 'Enter 를 치거나 줄을 누르면 그리로 가요.';
+  fSel = 0; ul.textContent = '';
+  fRows.forEach((r, i) => {
+    const li = document.createElement('li'), dot = document.createElement('i'), b = document.createElement('b'), s = document.createElement('span');
+    li.id = 'fr' + i; li.setAttribute('role', 'option'); li.className = r.kind; dot.style.background = catOf(r.ev.cat).color;
+    b.textContent = r.kind === 'add' ? `＋ ${r.ev.title}` : r.ev.title;
+    s.textContent = `${dayText(r.k)}${r.ev.time ? ' ' + spanOf(r.ev) : ''}${r.ev.rep ? ' · ' + REPS[r.ev.rep] : ''}`;
+    li.append(dot, b, s); li.onclick = () => runFind(i); li.onpointermove = () => { if (fSel !== i) { fSel = i; markFind(); } }; ul.append(li);
+  });
+  markFind();
+}
+function markFind() { [...$('#fList').children].forEach((li, i) => li.setAttribute('aria-selected', i === fSel)); $('#fq').setAttribute('aria-activedescendant', fRows.length ? 'fr' + fSel : ''); $('#fList').children[fSel]?.scrollIntoView({ block: 'nearest' }); }
+async function runFind(i) {
+  const r = fRows[i]; if (!r) return; $('#find').close();
+  if (r.kind !== 'add') { goDay(r.k); return; }
+  const { title, time, dur, rep, cat } = r.ev, data = { title, time, note: '', cat, ...(time ? { dur } : {}), ...(rep ? { rep } : {}) };
+  try { await store(data, r.k, null, r.k, 'all', !!gTok); } catch (err) { gErr(err); return; }
+  cancelEdit(); goDay(r.k); if (cells[r.k]) burst(cells[r.k]);
+}
+$('#fq').addEventListener('input', findUI);
+$('#fq').addEventListener('keydown', (e) => {
+  if (e.isComposing || e.keyCode === 229) return;   // 한글을 조합하는 중의 Enter 는 넘긴다
+  if (e.key === 'Enter') { e.preventDefault(); runFind(fSel); }
+  else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && fRows.length) { e.preventDefault(); fSel = (fSel + (e.key === 'ArrowDown' ? 1 : -1) + fRows.length) % fRows.length; markFind(); }
+});
+$('#find').addEventListener('click', (e) => { if (e.target === $('#find')) { const r = $('#find').getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) $('#find').close(); } });
+$('#btnFind').onclick = () => openFind();
+
+// ───────────────────────── 앱: 더 보기 · 알림 · 설치 · 여러 창 ─────────────────────────
+$('#btnMore').onclick = () => { $('#mMenu').hidden = !$('#mMenu').hidden; };
+for (const s of ['#btnWidget', '#btnExp', '#btnImp']) $(s).addEventListener('click', () => ($('#mMenu').hidden = true));
+const LEADS = [['', '끄기'], ['0', '시작할 때'], ['5', '5분 전'], ['10', '10분 전'], ['30', '30분 전'], ['60', '1시간 전']];
+const alertUI = () => { const v = localStorage.getItem(ALERT) || ''; $('#alLbl').textContent = v === '' ? '알림 꺼짐' : `알림 ${LEADS.find(([x]) => x === v)?.[1] || v + '분 전'}`; };
+$('#btnAlert').onclick = async () => {
+  $('#mMenu').hidden = true;
+  const v = await ask('일정 알림', '달력이나 위젯이 켜져 있을 때 울려요. 꺼져 있을 때도 받으려면 구글 캘린더 알림을 쓰세요.', LEADS, localStorage.getItem(ALERT) || ''); if (v === null) return;
+  localStorage.setItem(ALERT, v); alertUI(); if (v === '') { toast('알림을 껐어요'); return; }
+  const p = 'Notification' in window ? (Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission) : 'none';
+  toast(p === 'granted' ? '알림을 켰어요' : '브라우저 알림이 막혀 있어 이 화면 안에서만 알려요');
+};
+alertUI(); if (!DEMO) startAlerts(eventsOf, (a, when) => toast(`🔔 ${a.ev.title} (${when})`));
+function badge() {   // 설치한 앱 아이콘에 오늘 일정 수를 적는다
+  if (DEMO || !navigator.setAppBadge) return; const n = eventsOf(dateKey(new Date())).length; (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
+}
+badge();
+let instEv = null; const isApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const instUI = () => { $('#btnInst').hidden = isApp || !instEv || innerWidth < 1000; $('#btnInst2').hidden = isApp; };
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); instEv = e; instUI(); });
+addEventListener('appinstalled', () => { instEv = null; instUI(); toast('앱으로 설치했어요'); });
+$('#btnInst').onclick = $('#btnInst2').onclick = async () => {
+  $('#mMenu').hidden = true;
+  if (instEv) { const e = instEv; instEv = null; e.prompt(); await e.userChoice; instUI(); return; }
+  await ask('앱으로 설치', /iPhone|iPad/.test(navigator.userAgent) ? '사파리 아래쪽 공유 단추를 누르고 "홈 화면에 추가"를 고르세요.' : '크롬이나 엣지에서 주소창 오른쪽 설치 아이콘을 누르거나, 브라우저 메뉴에서 "앱 설치"를 고르세요.', []);
+};
+instUI();
+addEventListener('storage', (e) => {   // 다른 창이나 위젯에서 바꾼 일정을 바로 따라간다 (서로 덮어쓰지 않게)
+  if (DEMO || (e.key !== LS && e.key !== GLS && e.key !== ALERT)) return; if (e.key === ALERT) { alertUI(); return; }
+  let v = {}; try { v = JSON.parse(e.newValue || '{}') || {}; } catch { return; }
+  if (e.key === LS) { EV = v; series = null; undos.length = 0; $('#btnUndo').disabled = true; } else GEV = v;
+  if (sel && editId && !findEv(sel.userData.key, editId)) cancelEdit(); refreshAll();
+});
+// 앱 아이콘 바로가기와 알림에서 온 주소: ?add 말로 넣기, ?go=today, ?go=week, ?day=
+function runGo(p) {
+  if (p.has('add')) openFind(p.get('text') || p.get('title') || '');
+  else if (p.get('go') === 'today') { if (mode !== 'day') { if (mode === 'week') goMonth(cur); goToday(); } openDay(TODAY.key); }
+  else if (p.get('go') === 'week') { if (TODAY.y !== YEAR) setYear(TODAY.y); enterWeek(TODAY.key); }
+  else if (realDate(p.get('day') || '') && _okY(+p.get('day').slice(0, 4))) goDay(p.get('day'));
+}
+navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data?.day) goDay(e.data.day); });
+let started = false; if (window.launchQueue) launchQueue.setConsumer((l) => { if (started && l.targetURL) runGo(new URL(l.targetURL).searchParams); });
+// 켜 둔 채 자정이 지나면 오늘을 새로 맞춘다 (쓰던 것이 있으면 기다린다)
+if (!Q.get('today') && !DEMO) setInterval(() => { if (dateKey(new Date()) !== TODAY.key && !panelOpen && !document.querySelector('dialog[open]')) location.reload(); }, 60000);
 
 // 주사위 자리: 달 안에서의 자세를 행렬로 만든다
 const tq = new B.Quaternion(), tp = new V3(), ts = new V3(), tm = new B.Matrix(), tw = new B.Matrix(), ti = new B.Matrix();
@@ -1228,6 +1448,7 @@ function frame() {
     if (!skip) { for (let i = 0; i < 12; i++) { const far = Math.min((i - cur + 12) % 12, (cur - i + 12) % 12); dropMonth(i, .15 + far * .15); } flyTo(2.2); }
     if (Q.has('wk')) enterWeek(cells[Q.get('wk')] ? Q.get('wk') : undefined);
     if (Q.get('day') && cells[Q.get('day')]) setTimeout(() => { introT = Math.max(introT, 3.5); openDay(Q.get('day')); }, skip ? 50 : 2600);
+    if (Q.has('add') || Q.has('go')) setTimeout(() => runGo(Q), skip ? 50 : 2300); started = true;
     $('#loading').style.opacity = 0; setTimeout(() => $('#loading').remove(), 900);
     setTimeout(() => ($('#hint').style.opacity = 0), 12000);
   });
