@@ -258,7 +258,7 @@
 <script type="module">
 import { holidaysOf } from './holidays.js';
 import { createGlass } from './glass.js';
-import { pad, toMin, hhmm, addDays, daysBetween, dowOf, dateKey, realDate, REPS, listOn, seriesOf, toRRule, parseQuick, ALERT, startAlerts } from './store.js';
+import { pad, toMin, hhmm, addDays, daysBetween, dowOf, dateKey, realDate, REPS, listOn, seriesOf, toRRule, parseQuick, ALERT, FIRED, startAlerts } from './store.js';
 
 // ───────────────────────── 자료 ─────────────────────────
 const Y_MIN = 2000, Y_MAX = 2050, YLS = 'calendar-2027-3d.year';
@@ -912,6 +912,7 @@ $('#gmOff').onclick = () => {
   if (!confirm('구글 캘린더 연결을 끊을까요?\n구글에 있는 일정은 그대로이고, 이 화면에서만 사라집니다.')) return;
   try { if (gTok) google.accounts.oauth2.revoke(gTok, () => {}); } catch {}
   gTok = null; gExp = 0; const ks = Object.keys(GEV); GEV = {}; localStorage.removeItem(GLS); localStorage.removeItem(GON);
+  try { localStorage.setItem(FIRED, JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem(FIRED) || '{}')).filter(([t]) => !t.startsWith('g:'))))); } catch { localStorage.removeItem(FIRED); }   // 울린 구글 일정 기록도 지운다 (이 기기 일정 기록은 남겨 다시 울리지 않게)
   ks.forEach(refreshGems); if (sel) { if (mode !== 'week') buildCards(sel.userData.key); renderPanel(); }
   updG(); toast('구글 연결을 끊었어요');
 };
