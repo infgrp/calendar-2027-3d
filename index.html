@@ -198,6 +198,7 @@
     <button id="btnToday" title="오늘로 가기 (T)">오늘</button>
   </nav>
   <div class="tools glass">
+    <button id="btnBack" title="작은 달력 위젯으로 돌아가기" hidden>▣ <span class="wide">위젯으로</span></button>
     <button id="btnAdd" class="add" title="일정 추가 (N)">＋ 일정</button>
     <button id="btnFind" title="말로 넣기·일정 찾기 (/)">🔍︎ <span class="wide">찾기</span></button>
     <button id="btnAll" title="열두 달 한눈에 (O)">🗓 <span class="wide">한눈에</span></button>
@@ -1100,7 +1101,16 @@ $('#btnWeek').onclick = () => (mode === 'week' ? goMonth(cur) : enterWeek());
 $('#prev').onclick = () => (mode === 'week' ? shiftWeek(-1) : goMonth(cur - 1));
 $('#next').onclick = () => (mode === 'week' ? shiftWeek(1) : goMonth(cur + 1));
 $('#btnAll').onclick = () => setOverview(mode !== 'overview');
-$('#btnWidget').onclick = () => window.open('widget.html', 'cal3dWidget', 'popup,width=380,height=640');
+const openWidget = () => window.open('widget.html', 'cal3dWidget', 'popup,width=380,height=640');
+$('#btnWidget').onclick = openWidget;
+// 위젯에서 열었으면(?from=widget) 위로 '위젯으로' 단추를 보인다. 위젯 창이 살아 있으면 그 창을 앞으로 가져오고 이 탭은 닫는다.
+if (Q.get('from') === 'widget') {
+  $('#btnBack').hidden = false;
+  $('#btnBack').onclick = () => {
+    let w = null; try { w = window.opener && !window.opener.closed ? window.opener : null; } catch (_) {}
+    if (w) { try { w.focus(); } catch (_) {} window.close(); } else openWidget();
+  };
+}
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
 $('#yPrev').onclick = () => setYear(YEAR - 1);
 $('#yNext').onclick = () => setYear(YEAR + 1);

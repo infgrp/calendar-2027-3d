@@ -158,8 +158,8 @@ function go(dm) { let { y, m } = view; m += dm; y += Math.floor(m / 12); m = ((m
 $('#prev').onclick = () => go(-1);
 $('#next').onclick = () => go(1);
 $('#today').onclick = () => { T = todayKey(); view = { y: +T.slice(0, 4), m: +T.slice(5, 7) - 1 }; sel = T; render(); };
-$('#open').onclick = () => window.open(`./?y=${sel.slice(0, 4)}&day=${sel}`, '_blank');
-$('#add').onclick = () => window.open('./?add&skip', '_blank');
+$('#open').onclick = () => window.open(`./?y=${sel.slice(0, 4)}&day=${sel}&from=widget`, '_blank');
+$('#add').onclick = () => window.open('./?add&skip&from=widget', '_blank');
 addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); });
 
 // 본 달력에서 일정을 바꾸면 바로 따라 바뀐다 (같은 저장소). 자정이 지나면 오늘을 옮긴다
